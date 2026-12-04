@@ -72,7 +72,13 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     setState(() {
       _dueAt = current == null
           ? DateTime(base.year, base.month, base.day, 9)
-          : DateTime(base.year, base.month, base.day, current.hour, current.minute);
+          : DateTime(
+              base.year,
+              base.month,
+              base.day,
+              current.hour,
+              current.minute,
+            );
     });
   }
 
@@ -98,7 +104,8 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     if (picked == null) return;
     final day = _dueAt ?? DateTime.now();
     setState(() {
-      _dueAt = DateTime(day.year, day.month, day.day, picked.hour, picked.minute);
+      _dueAt =
+          DateTime(day.year, day.month, day.day, picked.hour, picked.minute);
     });
   }
 
@@ -154,185 +161,208 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     final type = context.type;
     final now = DateTime.now();
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    final footerBottom = 16 + (bottomInset > 0 ? bottomInset : safeBottom);
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final maxHeight =
+        (screenHeight * 0.92 - bottomInset).clamp(260.0, screenHeight);
 
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.92,
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 8, 20, 20 + bottomInset),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: t.line,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _isNew ? 'Nova tarefa' : 'Editar tarefa',
-                      style: type.headlineSmall?.copyWith(color: t.ink),
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Column(
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: t.line,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                    tooltip: 'Fechar',
-                    color: t.inkSoft,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _title,
-                autofocus: _isNew,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                maxLength: 200,
-                decoration: InputDecoration(
-                  labelText: 'O que precisa ser feito?',
-                  hintText: 'Ex.: Ler 20 páginas do livro atual',
-                  errorText: _titleError,
-                  counterText: '',
                 ),
-                onChanged: (_) {
-                  if (_titleError != null) {
-                    setState(() => _titleError = null);
-                  }
-                },
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _notes,
-                textCapitalization: TextCapitalization.sentences,
-                minLines: 1,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Notas (opcional)',
-                  hintText: 'Detalhes, links, o que lembrar',
-                ),
-              ),
-              const SizedBox(height: 24),
-              _SectionLabel('Quando'),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  ChoiceChip(
-                    label: const Text('Sem data'),
-                    selected: _dueAt == null,
-                    onSelected: (_) => setState(() => _dueAt = null),
-                  ),
-                  ChoiceChip(
-                    label: const Text('Hoje'),
-                    selected: _dueAt != null &&
-                        dateOnly(_dueAt!) == dateOnly(now),
-                    onSelected: (_) => _setDay(now),
-                  ),
-                  ChoiceChip(
-                    label: const Text('Amanhã'),
-                    selected: _dueAt != null &&
-                        dateOnly(_dueAt!) ==
-                            dateOnly(now.add(const Duration(days: 1))),
-                    onSelected: (_) =>
-                        _setDay(now.add(const Duration(days: 1))),
-                  ),
-                ],
-              ),
-              if (_dueAt != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _pickDate,
-                        icon: const Icon(Icons.calendar_today_rounded, size: 18),
-                        label: Text(
-                          dayLabel(_dueAt!, now),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      child: Text(
+                        _isNew ? 'Nova tarefa' : 'Editar tarefa',
+                        style: type.headlineSmall?.copyWith(color: t.ink),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _pickTime,
-                        icon: const Icon(Icons.schedule_rounded, size: 18),
-                        label: Text(timeLabel(_dueAt!)),
-                      ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                      tooltip: 'Fechar',
+                      color: t.inkSoft,
                     ),
                   ],
                 ),
               ],
-              const SizedBox(height: 24),
-              _SectionLabel('Repetir'),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+            ),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final option in _repeatOptions)
-                    ChoiceChip(
-                      label: Text(option.label),
-                      selected: _repeatKind == option.kind,
-                      onSelected: (_) =>
-                          setState(() => _repeatKind = option.kind),
+                  TextField(
+                    controller: _title,
+                    autofocus: _isNew,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
+                    maxLength: 200,
+                    decoration: InputDecoration(
+                      labelText: 'O que precisa ser feito?',
+                      hintText: 'Ex.: Ler 20 páginas do livro atual',
+                      errorText: _titleError,
+                      counterText: '',
                     ),
+                    onChanged: (_) {
+                      if (_titleError != null) {
+                        setState(() => _titleError = null);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _notes,
+                    textCapitalization: TextCapitalization.sentences,
+                    minLines: 1,
+                    maxLines: 4,
+                    decoration: const InputDecoration(
+                      labelText: 'Notas (opcional)',
+                      hintText: 'Detalhes, links, o que lembrar',
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  const _SectionLabel('Quando'),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Sem data'),
+                        selected: _dueAt == null,
+                        onSelected: (_) => setState(() => _dueAt = null),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Hoje'),
+                        selected: _dueAt != null &&
+                            dateOnly(_dueAt!) == dateOnly(now),
+                        onSelected: (_) => _setDay(now),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Amanhã'),
+                        selected: _dueAt != null &&
+                            dateOnly(_dueAt!) ==
+                                dateOnly(now.add(const Duration(days: 1))),
+                        onSelected: (_) =>
+                            _setDay(now.add(const Duration(days: 1))),
+                      ),
+                    ],
+                  ),
+                  if (_dueAt != null) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _pickDate,
+                            icon: const Icon(
+                              Icons.calendar_today_rounded,
+                              size: 18,
+                            ),
+                            label: Text(
+                              dayLabel(_dueAt!, now),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _pickTime,
+                            icon: const Icon(Icons.schedule_rounded, size: 18),
+                            label: Text(timeLabel(_dueAt!)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  const _SectionLabel('Repetir'),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final option in _repeatOptions)
+                        ChoiceChip(
+                          label: Text(option.label),
+                          selected: _repeatKind == option.kind,
+                          onSelected: (_) =>
+                              setState(() => _repeatKind = option.kind),
+                        ),
+                    ],
+                  ),
+                  if (_repeatKind == 'weekly') ...[
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (var day = 1; day <= 7; day++)
+                          FilterChip(
+                            label: Text(weekdayShort(day)),
+                            selected: _weekdays.contains(day),
+                            onSelected: (selected) {
+                              setState(() {
+                                if (selected) {
+                                  _weekdays.add(day);
+                                } else if (_weekdays.length > 1) {
+                                  _weekdays.remove(day);
+                                }
+                              });
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
-              if (_repeatKind == 'weekly') ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (var day = 1; day <= 7; day++)
-                      FilterChip(
-                        label: Text(weekdayShort(day)),
-                        selected: _weekdays.contains(day),
-                        onSelected: (selected) {
-                          setState(() {
-                            if (selected) {
-                              _weekdays.add(day);
-                            } else if (_weekdays.length > 1) {
-                              _weekdays.remove(day);
-                            }
-                          });
-                        },
-                      ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 28),
-              FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: _saving
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: t.onAccent,
-                        ),
-                      )
-                    : const Icon(Icons.check_rounded),
-                label: Text(_isNew ? 'Adicionar tarefa' : 'Salvar alterações'),
-              ),
-            ],
+            ),
           ),
-        ),
+          Container(
+            padding: EdgeInsets.fromLTRB(20, 12, 20, footerBottom),
+            decoration: BoxDecoration(
+              color: t.surface,
+              border: Border(top: BorderSide(color: t.line)),
+            ),
+            child: FilledButton.icon(
+              onPressed: _saving ? null : _save,
+              icon: _saving
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: t.onAccent,
+                      ),
+                    )
+                  : const Icon(Icons.check_rounded),
+              label: Text(_isNew ? 'Adicionar tarefa' : 'Salvar alterações'),
+            ),
+          ),
+        ],
       ),
     );
   }

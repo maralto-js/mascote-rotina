@@ -52,7 +52,7 @@ class TaskTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 16, 12),
+            padding: const EdgeInsets.fromLTRB(8, 12, 14, 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -98,6 +98,10 @@ class TaskTile extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (!done && task.dueAt != null) ...[
+                  const SizedBox(width: 10),
+                  _TimePill(task: task, overdue: overdue),
+                ],
               ],
             ),
           ),
@@ -201,32 +205,53 @@ class _MetaLine extends StatelessWidget {
       );
     }
 
-    return Row(
-      children: [
-        Icon(Icons.schedule_rounded, size: 14, color: color),
-        const SizedBox(width: 5),
-        Flexible(
-          child: Text(
-            overdue ? 'Atrasada · ${dueLabel(task, now)}' : dueLabel(task, now),
-            style: style,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+    final due = task.dueAt;
+    final day = due == null ? 'Sem data' : dayLabel(due, now).toLowerCase();
+    final repeat = task.repeatKind == 'none'
+        ? null
+        : repeatLabel(task.repeatKind, task.repeatDays);
+    final text = [
+      if (overdue) 'Atrasada',
+      day,
+      ?repeat,
+    ].join(' · ');
+
+    return Text(
+      text,
+      style: style,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
+class _TimePill extends StatelessWidget {
+  const _TimePill({required this.task, required this.overdue});
+
+  final Task task;
+  final bool overdue;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final type = context.type;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: overdue ? t.danger.withValues(alpha: 0.10) : t.surfaceAlt,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: overdue ? t.danger.withValues(alpha: 0.28) : t.line,
         ),
-        if (task.repeatKind != 'none') ...[
-          const SizedBox(width: 10),
-          Icon(Icons.repeat_rounded, size: 14, color: color),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              repeatLabel(task.repeatKind, task.repeatDays),
-              style: style,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ],
+      ),
+      child: Text(
+        timeLabel(task.dueAt!),
+        style: type.labelMedium?.copyWith(
+          color: overdue ? t.danger : t.ink,
+          fontVariations: const [FontVariation('wght', 700)],
+        ),
+      ),
     );
   }
 }

@@ -43,7 +43,7 @@ class AppColors extends ThemeExtension<AppColors> {
     accentSoft: Color(0xFFDDEBE7),
     amber: Color(0xFFB8752F),
     danger: Color(0xFFA6462F),
-    done: Color(0xFF9A8C7E),
+    done: Color(0xFF7C6A5A),
     onAccent: Color(0xFFFFFFFF),
   );
 
@@ -57,8 +57,8 @@ class AppColors extends ThemeExtension<AppColors> {
     accent: Color(0xFF7CC0B7),
     accentSoft: Color(0xFF233D39),
     amber: Color(0xFFD9A05B),
-    danger: Color(0xFFE08A72),
-    done: Color(0xFF8A7A6C),
+    danger: Color(0xFFF2A48D),
+    done: Color(0xFFB3A294),
     onAccent: Color(0xFF08211E),
   );
 
@@ -247,16 +247,16 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         showCheckmark: false,
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: t.accent,
         foregroundColor: t.onAccent,
-        elevation: 2,
-        focusElevation: 3,
-        hoverElevation: 3,
-        highlightElevation: 4,
+        elevation: 1,
+        focusElevation: 2,
+        hoverElevation: 2,
+        highlightElevation: 2,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
         ),
@@ -274,7 +274,7 @@ abstract final class AppTheme {
         backgroundColor: t.surface,
         surfaceTintColor: Colors.transparent,
         modalBackgroundColor: t.surface,
-        modalBarrierColor: t.ink.withValues(alpha: 0.28),
+        modalBarrierColor: t.ink.withValues(alpha: 0.34),
         elevation: 0,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
