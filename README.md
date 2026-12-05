@@ -1,17 +1,67 @@
 # mascote_rotina
 
-A new Flutter project.
+App Android pessoal de rotina: tarefas, lembretes, biblioteca de PDFs/HQ com meta diária de leitura e um mascote capivara (Capi) desenhado 100% em vetor Flutter.
 
-## Getting Started
+Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram pelo seletor do sistema (inclui Google Drive via SAF).
 
-This project is a starting point for a Flutter application.
+## Estado
 
-A few resources to get you started if this is your first Flutter project:
+| Versão | Fase | Conteúdo |
+|---|---|---|
+| `0.1.0+5` | 0 e 1 | tarefas, lembretes, tema claro/escuro, Capi em perfil e Capi vivo |
+| **`0.2.1+7`** | **2** | **biblioteca, importação por PDF, leitor, meta diária, mapa de páginas** |
+| próximo | 3 | projetos e revisão semanal |
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Screenshots em [`screenshots/fase2/`](screenshots/fase2).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Stack
+
+- Flutter 3.50.1 / Dart 3.14.0 (`package:material_ui/material_ui.dart`)
+- Drift (SQLite) com streams direto nos `StreamBuilder`, sem state management externo
+- pdfrx 3.2.0 para o leitor
+- file_picker 13.4.1 (SAF), crypto 3.0.8 (SHA-256), path 1.9.1
+- `flutter_local_notifications` 22.0.1, `compileSdk 36`, AGP 9.3.1, Gradle 9.5.0
+
+## Como rodar
+
+```bash
+export JAVA_HOME="$HOME/dev/jdk17"
+export PATH="$HOME/dev/bin:$HOME/dev/flutter/bin:$JAVA_HOME/bin:$PATH"
+
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+Build de release (precisa de `android/key.properties` com a keystore local, que não vai para o repositório):
+
+```bash
+flutter build apk --release
+```
+
+## Estrutura
+
+```
+lib/
+  app.dart, app_shell.dart        abas Tarefas/Biblioteca
+  core/db/                        Drift: schema, DAOs, migrações
+  core/storage/                   canal nativo (tela ligada, armazenamento)
+  core/theme/                     tokens de cor, tipografia, espaçamento
+  features/tasks/                 tarefas, lembretes, cartão do dia
+  features/library/               estante, importação, detalhe, leitor, mapa
+  features/mascot/                Capi vetorial e rig de animação
+android/app/src/main/kotlin/      canal `mascote/storage` e keep-screen-on
+docs/plano/                       plano completo, fase por fase, e decisões
+test/                             testes de DAO (15)
+```
+
+## Decisões que valem lembrar
+
+- Livros e HQs entram **só como PDF**; nada de CBZ/CBR, nada de API de metadados.
+- A página conta após **3 s visíveis**, medida por relógio de parede e fechada também na troca de página, no pause e ao sair. Paginar rápido não conta; o rodapé mostra um anel que enche e vira ✓.
+- `page_reads` é a fonte da meta e do mapa (páginas distintas); `books.maxPage` é só a posição de progresso.
+- Remover o arquivo mantém capa, mapa e histórico; reimportar o mesmo PDF (SHA-256) reconecta em vez de duplicar.
+- O leitor é sempre escuro e força ícones claros na barra do sistema.
+
+O plano detalhado, com custos, riscos e testes de aceitação, está em [`docs/plano/`](docs/plano).

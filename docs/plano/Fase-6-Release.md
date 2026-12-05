@@ -1,0 +1,141 @@
+# Fase 6 — Polimento e release (v1.0)
+
+**Objetivo:** transformar o app que funciona no app que você usa 14 dias seguidos sem desativar nada.
+
+**Duração:** 1 semana.
+
+**Critério de saída:** APK assinado, acessível, com backup funcionando, instalado no aparelho e usado por 14 dias sem desinstalar.
+
+Legenda: **[V]** verificado em fonte oficial · **[D]** decisão de engenharia · **[P]** herdado do plano original, não reconferido.
+
+---
+
+## 1. Backup — o item mais importante da fase
+
+Tudo vive no banco local. Se o celular quebrar ou você trocar de aparelho, **tudo se perde** — tarefas, histórico de leitura, mapa de páginas, revisões.
+
+Solução sem nuvem e sem custo **[D]**:
+
+| Ação | Como |
+|---|---|
+| **Exportar** | `VACUUM INTO` gera cópia consistente do SQLite em arquivo temporário; abre o seletor do sistema para salvar (pode ser no Drive) |
+| **Importar** | seletor do sistema escolhe o arquivo; valida `schemaVersion`; substitui o banco; reinicia o app |
+| **Automático** | lembrete mensal "fazer backup" com ação direta |
+| **Escopo** | só o banco (tamanho na casa dos KB/MB). **Os PDFs não entram** — o original já está no Drive |
+
+Regras:
+- Exportar **nunca** sobrescreve o arquivo anterior sem avisar: nome com data (`mascote-2026-12-04.db`).
+- Importar exige confirmação dupla: "isto substitui tudo que está no app".
+- Antes de importar, o app guarda o banco atual como `pre-import.db`, para desfazer.
+- `VACUUM INTO` é preferível a copiar o `.sqlite` com o app aberto: garante arquivo íntegro mesmo com escrita em andamento **[D]**.
+
+---
+
+## 2. Acessibilidade
+
+| Item | Meta | Como verificar |
+|---|---|---|
+| Contraste | ≥ 4,5:1 em texto normal | Accessibility Scanner |
+| Alvo de toque | ≥ 48 dp | scanner |
+| Fonte | 100% a 200% sem corte | Ajustes → fonte do sistema no máximo |
+| TalkBack | todo controle com rótulo; Capi com `Semantics(label: 'Capi, <estado>', image: true)` | TalkBack ligado, percorrer as telas |
+| Cor | nenhuma informação só por cor | mapa de páginas tem legenda e contagem |
+| Movimento | "reduzir animações" desliga controllers | Ajustes do app + opção do sistema |
+| Foco | ordem de foco lógica, sem armadilha | teclado/switch |
+
+Rodar o **Accessibility Scanner** do Google em cada tela **[P]**.
+
+---
+
+## 3. Tema e tipografia
+
+- Tema claro e escuro com **tokens**, não cores soltas no código.
+- Paleta do Capi define o tom: creme `#FBF6EE` no claro, `#1C1917` no escuro, verde-petróleo `#2F6F6A` como cor de destaque.
+- **Nada de fonte padrão sem decisão:** usar uma família com boa legibilidade em tela pequena, empacotada no app (sem download em runtime).
+- Números tabulares onde há contagem (`14 / 20`), para não "pular" ao atualizar.
+- Tamanhos em `sp`, espaçamento em múltiplos de 4.
+
+---
+
+## 4. Performance
+
+Metas medidas no G17, não estimadas:
+
+| Métrica | Meta | Como medir |
+|---|---|---|
+| Abertura fria | < 2 s até a home utilizável | cronômetro + `flutter run --profile` |
+| Rolar a biblioteca | sem frame acima de 16 ms perceptível | DevTools performance overlay |
+| Abrir HQ de 200 páginas | < 3 s | teste da Fase 2 |
+| Memória lendo PDF | < 250 MB | DevTools memory |
+| Bateria em 30 min de leitura | < 8% | medidor do Android |
+| APK release | < 60 MB | tamanho do arquivo |
+
+Se estourar: primeiro cortar partículas e sombras; depois reduzir cache de imagem; **nunca** cortar a respiração do mascote ou a animação de transição de tela.
+
+---
+
+## 5. Assinatura e tamanho
+
+```bash
+flutter build apk --release --split-per-abi
+```
+
+- `minifyEnabled` e `shrinkResources` ligados no release.
+- Um APK por ABI: instale o `arm64-v8a`, que é o do G17.
+- `versionCode` incrementa a cada build distribuído; `versionName` segue `1.0.0`.
+- Guardar o `mapping.txt` do R8 junto com a keystore — sem ele, stack trace de crash vira ilegível.
+
+Checklist de assinatura:
+
+| Item | Critério |
+|---|---|
+| Keystore | existe, com duas cópias (feito na Fase 0) |
+| `key.properties` | fora do git |
+| APK assinado | `apksigner verify` passa |
+| Instalação limpa | desinstalar e instalar o APK novo funciona |
+| Atualização | instalar por cima mantém os dados |
+
+---
+
+## 6. Distribuição
+
+| Item | Valor |
+|---|---|
+| Play Store | **não** — custa US$ 25 |
+| Android Developer Console (distribuição limitada) | **grátis**, até **50 aparelhos** **[V]** |
+| Registro | nome do pacote + SHA-256 da chave de assinatura |
+| Instalação | APK direto, ADB ou fluxo avançado |
+
+**[D]** Registrar o app na conta limitada mesmo distribuindo só para você. É grátis e evita surpresa quando a verificação de desenvolvedor se expandir.
+
+---
+
+## 7. Checklist final
+
+| # | Item | Critério |
+|---|---|---|
+| 1 | Backup exporta e importa | banco restaurado em aparelho limpo |
+| 2 | TalkBack | todas as telas percorríveis |
+| 3 | Fonte 200% | nada cortado, nada sobreposto |
+| 4 | Tema escuro | contraste aprovado no scanner |
+| 5 | Abertura fria | < 2 s |
+| 6 | Modo avião | tudo funciona, exceto IA |
+| 7 | Reiniciar o celular | lembretes continuam |
+| 8 | 14 dias de uso | nenhuma notificação desativada por você |
+| 9 | APK atualizado por cima | dados preservados |
+| 10 | `flutter analyze` | zero erro, zero warning relevante |
+| 11 | Testes | suíte inteira verde |
+| 12 | Registro no Developer Console | pacote + SHA-256 registrados |
+
+---
+
+## 8. Riscos
+
+| Risco | Mitigação |
+|---|---|
+| Perder dados por não ter backup | exportação + lembrete mensal + `pre-import.db` |
+| Perder a keystore | backup em dois lugares desde a Fase 0 |
+| UI quebrar com fonte grande | testar 200% antes de considerar pronto |
+| Bateria piorar no uso real | medir 30 min antes e depois de cada otimização |
+| APK grande demais | `split-per-abi` + R8 |
+| "Funciona no emulador" | todo aceite é no G17 físico |
