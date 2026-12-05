@@ -4,15 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/db/app_database.dart';
 import '../../core/db/task_dao.dart';
 import '../../core/theme/app_theme.dart';
+import '../library/reading_home_card.dart';
 import '../mascot/capi_portrait.dart';
 import 'task_editor_sheet.dart';
 import 'task_format.dart';
 import 'task_tile.dart';
 
 class TasksPage extends StatefulWidget {
-  const TasksPage({super.key, required this.database});
+  const TasksPage({super.key, required this.database, this.onOpenLibrary});
 
   final AppDatabase database;
+  final VoidCallback? onOpenLibrary;
 
   @override
   State<TasksPage> createState() => _TasksPageState();
@@ -65,6 +67,11 @@ class _TasksPageState extends State<TasksPage> {
                       _TodayCard(
                         stats: stats,
                         showMascot: tasks.isNotEmpty,
+                      ),
+                      const SizedBox(height: 14),
+                      ReadingHomeCard(
+                        database: widget.database,
+                        onOpenLibrary: widget.onOpenLibrary,
                       ),
                       const SizedBox(height: 26),
                       if (tasks.isEmpty)

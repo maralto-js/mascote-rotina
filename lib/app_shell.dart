@@ -1,0 +1,50 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'core/db/app_database.dart';
+import 'features/library/library_page.dart';
+import 'features/tasks/tasks_page.dart';
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key, required this.database});
+
+  final AppDatabase database;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: [
+          TasksPage(
+            database: widget.database,
+            onOpenLibrary: () => setState(() => _index = 1),
+          ),
+          LibraryPage(database: widget.database),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (index) => setState(() => _index = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.checklist_rounded),
+            selectedIcon: Icon(Icons.checklist_rounded),
+            label: 'Tarefas',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.auto_stories_outlined),
+            selectedIcon: Icon(Icons.auto_stories_rounded),
+            label: 'Biblioteca',
+          ),
+        ],
+      ),
+    );
+  }
+}

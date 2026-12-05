@@ -17,6 +17,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.danger,
     required this.done,
     required this.onAccent,
+    required this.readerBg,
+    required this.readerFg,
   });
 
   final Color bg;
@@ -31,6 +33,8 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color danger;
   final Color done;
   final Color onAccent;
+  final Color readerBg;
+  final Color readerFg;
 
   static const light = AppColors(
     bg: Color(0xFFFBF6EE),
@@ -45,6 +49,8 @@ class AppColors extends ThemeExtension<AppColors> {
     danger: Color(0xFFA6462F),
     done: Color(0xFF7C6A5A),
     onAccent: Color(0xFFFFFFFF),
+    readerBg: Color(0xFF1C1512),
+    readerFg: Color(0xFFF4EBE1),
   );
 
   static const dark = AppColors(
@@ -60,6 +66,8 @@ class AppColors extends ThemeExtension<AppColors> {
     danger: Color(0xFFF2A48D),
     done: Color(0xFFB3A294),
     onAccent: Color(0xFF08211E),
+    readerBg: Color(0xFF0C0907),
+    readerFg: Color(0xFFF4EBE1),
   );
 
   @override
@@ -76,6 +84,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? danger,
     Color? done,
     Color? onAccent,
+    Color? readerBg,
+    Color? readerFg,
   }) {
     return AppColors(
       bg: bg ?? this.bg,
@@ -90,6 +100,8 @@ class AppColors extends ThemeExtension<AppColors> {
       danger: danger ?? this.danger,
       done: done ?? this.done,
       onAccent: onAccent ?? this.onAccent,
+      readerBg: readerBg ?? this.readerBg,
+      readerFg: readerFg ?? this.readerFg,
     );
   }
 
@@ -110,6 +122,8 @@ class AppColors extends ThemeExtension<AppColors> {
       danger: mix(danger, other.danger),
       done: mix(done, other.done),
       onAccent: mix(onAccent, other.onAccent),
+      readerBg: mix(readerBg, other.readerBg),
+      readerFg: mix(readerFg, other.readerFg),
     );
   }
 }
@@ -260,6 +274,23 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
         ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: t.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: t.accentSoft,
+        elevation: 0,
+        height: 68,
+        labelTextStyle: WidgetStatePropertyAll(
+          text.labelSmall?.copyWith(color: t.inkSoft, letterSpacing: 0.2),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 23,
+            color: selected ? t.accent : t.inkSoft,
+          );
+        }),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: t.surface,

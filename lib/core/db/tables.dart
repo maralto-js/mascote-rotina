@@ -42,3 +42,87 @@ class NotificationLog extends Table {
   TextColumn get kind => text()(); // task|streak|mascot
   TextColumn get refId => text().nullable()();
 }
+
+/// Um PDF importado. O arquivo vive no diretório privado do app; o hash
+/// evita importar o mesmo arquivo duas vezes.
+class Books extends Table {
+  TextColumn get id => text().clientDefault(() => uuid.v4())();
+  TextColumn get title => text().withLength(min: 1, max: 300)();
+  TextColumn get author => text().nullable()();
+  TextColumn get kind =>
+      text().withDefault(const Constant('comic'))(); // book|comic|manga
+
+  TextColumn get filePath => text()();
+  TextColumn get fileHash => text().unique()();
+  IntColumn get fileBytes => integer()();
+  IntColumn get pageCount => integer()();
+  TextColumn get coverPath => text().nullable()();
+
+  TextColumn get shelf =>
+      text().withDefault(const Constant('reading'))(); // want|reading|done|dropped
+  IntColumn get lastPage => integer().withDefault(const Constant(0))();
+  IntColumn get maxPage => integer().withDefault(const Constant(0))();
+  TextColumn get pageMode =>
+      text().withDefault(const Constant('single'))(); // single|spread
+
+  DateTimeColumn get startedAt => dateTime().nullable()();
+  DateTimeColumn get finishedAt => dateTime().nullable()();
+  DateTimeColumn get lastReadAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Capítulo do sumário do PDF ou marcado à mão. Páginas são 1-based.
+class Chapters extends Table {
+  TextColumn get id => text().clientDefault(() => uuid.v4())();
+  TextColumn get bookId =>
+      text().references(Books, #id, onDelete: KeyAction.cascade)();
+  IntColumn get order => integer()();
+  TextColumn get title => text()();
+  IntColumn get startPage => integer()();
+  IntColumn get endPage => integer().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Tempo de leitura. Não é fonte de páginas lidas — isso fica em PageReads.
+class ReadingSessions extends Table {
+  TextColumn get id => text().clientDefault(() => uuid.v4())();
+  TextColumn get bookId =>
+      text().references(Books, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+  IntColumn get startPage => integer()();
+  IntColumn get endPage => integer().nullable()();
+  IntColumn get activeSeconds => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Uma linha por página, por dia. A chave composta garante "uma vez por dia".
+class PageReads extends Table {
+  TextColumn get bookId =>
+      text().references(Books, #id, onDelete: KeyAction.cascade)();
+  IntColumn get page => integer()();
+  DateTimeColumn get readOn => dateTime()(); // dia local, à meia-noite
+
+  @override
+  Set<Column> get primaryKey => {bookId, page, readOn};
+}
+
+/// Uma linha por leitura de um livro. Reler cria uma nova linha.
+class BookReads extends Table {
+  TextColumn get id => text().clientDefault(() => uuid.v4())();
+  TextColumn get bookId =>
+      text().references(Books, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get finishedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

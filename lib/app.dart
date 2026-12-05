@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_shell.dart';
 import 'core/db/app_database.dart';
 import 'core/theme/app_theme.dart';
-import 'features/tasks/tasks_page.dart';
 
 class MascoteApp extends StatelessWidget {
   const MascoteApp({super.key, required this.database});
@@ -24,7 +24,7 @@ class MascoteApp extends StatelessWidget {
         Locale('en'),
       ],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: TasksPage(database: database),
+      home: AppShell(database: database),
     );
   }
 }

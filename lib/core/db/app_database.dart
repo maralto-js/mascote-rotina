@@ -2,18 +2,58 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'library_dao.dart';
 import 'tables.dart';
 import 'task_dao.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Tasks, AppSettings, NotificationLog], daos: [TaskDao])
+@DriftDatabase(
+  tables: [Tasks, AppSettings, NotificationLog, Books, Chapters,
+    ReadingSessions, PageReads, BookReads],
+  daos: [TaskDao, LibraryDao],
+)
 class AppDatabase extends _$AppDatabase {
   /// O executor é injetável para os testes usarem `NativeDatabase.memory()`.
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(books);
+            await m.createTable(chapters);
+            await m.createTable(readingSessions);
+            await m.createTable(pageReads);
+            await m.createTable(bookReads);
+          }
+        },
+        beforeOpen: (details) async {
+          // Cascatas de capítulos, sessões, páginas e leituras dependem disso.
+          await customStatement('PRAGMA foreign_keys = ON');
+          // Vale para banco novo e para quem vem da v1 sem as chaves.
+          await into(appSettings).insert(
+            const AppSettingsCompanion(
+              key: Value('daily_page_goal'),
+              value: Value('20'),
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+          await into(appSettings).insert(
+            const AppSettingsCompanion(
+              key: Value('reader_keep_awake'),
+              value: Value('true'),
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+        },
+      );
 
   static QueryExecutor _open() => driftDatabase(
         name: 'mascote',
