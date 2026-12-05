@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -35,10 +37,22 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   late int _pageCount;
   late String _pageMode;
 
-  Timer? _readTimer;
   Timer? _secondTimer;
+  Timer? _dwellTimer;
   String? _sessionId;
   int _activeSeconds = 0;
+
+  /// Tempo que a página atual ficou visível. A leitura só conta depois de
+  /// [_countAfter], para paginar rápido não liberar a meta.
+  static const _countAfter = Duration(seconds: 3);
+  Duration _dwellElapsed = Duration.zero;
+  DateTime _lastTick = DateTime.now();
+
+  /// Quando a página atual passou a estar na frente do usuário.
+  DateTime _pageShownAt = DateTime.now();
+  bool _countedThisPage = false;
+  bool _disposing = false;
+  final ValueNotifier<double> _dwellProgress = ValueNotifier(0);
   AppLifecycleState _lifecycle = AppLifecycleState.resumed;
   bool _keepAwake = true;
   bool _chrome = true;
@@ -55,25 +69,86 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       1,
       _pageCount,
     );
+    _startDwellTimer();
     unawaited(_start());
   }
 
   Future<void> _start() async {
-    await _dao.beginReading(widget.book.id);
-    _sessionId = await _dao.startSession(widget.book.id, _currentPage);
-    _keepAwake = await _dao.keepAwake();
-    if (_keepAwake) await DeviceStorage.setKeepScreenOn(true);
+    try {
+      await _dao.beginReading(widget.book.id);
+      _sessionId = await _dao.startSession(widget.book.id, _currentPage);
+      _keepAwake = await _dao.keepAwake();
+      if (_keepAwake) await DeviceStorage.setKeepScreenOn(true);
+    } catch (error) {
+      // Sessão ou tela ligada nunca podem impedir a leitura e a contagem.
+      debugPrint('Falha ao iniciar a sessão de leitura: $error');
+    }
     if (!mounted) return;
     setState(() => _started = true);
     _startSecondTimer();
-    _scheduleRead(_currentPage);
+  }
+
+  /// O leitor está na frente do usuário. `inactive` conta: ele aparece quando
+  /// o painel de notificações desce e o app continua visível.
+  bool get _readerVisible =>
+      _lifecycle == AppLifecycleState.resumed ||
+      _lifecycle == AppLifecycleState.inactive;
+
+  /// Conta a página pelo tempo visível, não por um timer único: se o sistema
+  /// atrasar um tick, o próximo recupera o tempo real decorrido.
+  void _startDwellTimer() {
+    _dwellTimer?.cancel();
+    _lastTick = DateTime.now();
+    _dwellTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+      final now = DateTime.now();
+      final delta = now.difference(_lastTick);
+      _lastTick = now;
+      if (!mounted || !_readerVisible || _countedThisPage) {
+        return;
+      }
+      // App congelado, tela bloqueada ou troca de app não contam como leitura.
+      _dwellElapsed += delta > const Duration(seconds: 1)
+          ? const Duration(milliseconds: 200)
+          : delta;
+      _dwellProgress.value =
+          (_dwellElapsed.inMilliseconds / _countAfter.inMilliseconds).clamp(
+            0.0,
+            1.0,
+          );
+      if (_dwellElapsed >= _countAfter) {
+        _countedThisPage = true;
+        HapticFeedback.selectionClick();
+        unawaited(_recordPages(_currentPage));
+      }
+    });
+  }
+
+  /// Fecha a contagem da página atual pelo relógio, sem depender de ticks.
+  /// Usado ao trocar de página, sair do app ou fechar o leitor.
+  void _flushDwell() {
+    if (_countedThisPage) return;
+    if (DateTime.now().difference(_pageShownAt) < _countAfter) return;
+    _countedThisPage = true;
+    unawaited(_recordPages(_currentPage));
+  }
+
+  /// A página mudou: recomeça a contagem da página visível.
+  void _resetDwell() {
+    _dwellElapsed = Duration.zero;
+    _countedThisPage = false;
+    _dwellProgress.value = 0;
+    _lastTick = DateTime.now();
+    _pageShownAt = DateTime.now();
   }
 
   @override
   void dispose() {
+    _disposing = true;
+    _flushDwell();
     WidgetsBinding.instance.removeObserver(this);
-    _readTimer?.cancel();
+    _dwellTimer?.cancel();
     _secondTimer?.cancel();
+    _dwellProgress.dispose();
     unawaited(_dao.setLastPage(widget.book.id, _currentPage));
     final session = _sessionId;
     if (session != null) {
@@ -91,12 +166,14 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _flushDwell();
     _lifecycle = state;
+    _lastTick = DateTime.now();
     if (state == AppLifecycleState.resumed) {
+      // Tempo em segundo plano não conta como leitura.
+      _pageShownAt = DateTime.now();
       _startSecondTimer();
-      _scheduleRead(_currentPage);
     } else {
-      _readTimer?.cancel();
       _secondTimer?.cancel();
     }
   }
@@ -111,16 +188,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     });
   }
 
-  void _scheduleRead(int page) {
-    _readTimer?.cancel();
-    if (_lifecycle != AppLifecycleState.resumed) return;
-    _readTimer = Timer(const Duration(seconds: 5), () {
-      unawaited(_recordPages(page));
-    });
-  }
-
   Future<void> _recordPages(int page) async {
-    if (!mounted || _lifecycle != AppLifecycleState.resumed) return;
+    if (!mounted) return;
     final pages = <int>{page};
     if (_pageMode == 'spread' && _pageCount > 1) {
       if (page == 1) {
@@ -133,12 +202,17 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     }
 
     var justCompleted = false;
-    for (final p in pages) {
-      final outcome = await _dao.recordPageRead(widget.book.id, p);
-      justCompleted = justCompleted || outcome.justCompleted;
+    try {
+      for (final p in pages) {
+        final outcome = await _dao.recordPageRead(widget.book.id, p);
+        justCompleted = justCompleted || outcome.justCompleted;
+      }
+    } catch (error) {
+      debugPrint('Falha ao contar a página: $error');
+      return;
     }
 
-    if (justCompleted && !_completionShown && mounted) {
+    if (justCompleted && !_completionShown && mounted && !_disposing) {
       _completionShown = true;
       HapticFeedback.mediumImpact();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -155,9 +229,11 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
 
   void _onPageChanged(int? page) {
     if (page == null || page == _currentPage) return;
+    // Fecha a contagem da página que estava visível antes de trocar.
+    _flushDwell();
     setState(() => _currentPage = page.clamp(1, _pageCount));
     unawaited(_dao.setLastPage(widget.book.id, _currentPage));
-    _scheduleRead(_currentPage);
+    _resetDwell();
   }
 
   void _onViewerReady(PdfDocument document, PdfViewerController controller) {
@@ -169,7 +245,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         controller.goToPage(pageNumber: target, duration: Duration.zero),
       );
     }
-    _scheduleRead(target);
+    _resetDwell();
   }
 
   bool _onGeneralTap(
@@ -186,8 +262,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   Future<void> _jumpTo(int page) async {
     final target = page.clamp(1, _pageCount);
     setState(() => _currentPage = target);
-    // Agenda antes do goToPage: se a animação demorar, a contagem não espera.
-    _scheduleRead(target);
+    // Zera a contagem agora; se a animação parar em outra página, o
+    // onPageChanged reinicia de novo.
+    _resetDwell();
     await _controller.goToPage(pageNumber: target);
     unawaited(_dao.setLastPage(widget.book.id, target));
   }
@@ -197,9 +274,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     await _dao.setPageMode(widget.book.id, next);
     if (!mounted) return;
     setState(() => _pageMode = next);
-    // No modo spread a página vizinha passa a estar visível: reagenda a
-    // contagem antes do goToPage para ela também entrar em page_reads.
-    _scheduleRead(_currentPage);
+    // No modo spread a página vizinha passa a estar visível: recomeça a
+    // contagem para que ela também entre em page_reads.
+    _resetDwell();
     await _controller.goToPage(pageNumber: _currentPage);
   }
 
@@ -264,6 +341,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
               pageCount: _pageCount,
               pageMode: _pageMode,
               dao: _dao,
+              dwell: _dwellProgress,
               onChanged: (value) => setState(() => _currentPage = value),
               onJump: _jumpTo,
               onToggleMode: _toggleMode,
@@ -670,6 +748,43 @@ class _TopBar extends StatelessWidget {
   }
 }
 
+/// Anel que mostra quanto falta para a página atual contar como lida.
+class _DwellRing extends StatelessWidget {
+  const _DwellRing({required this.progress});
+
+  final ValueListenable<double> progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return ValueListenableBuilder<double>(
+      valueListenable: progress,
+      builder: (context, value, _) {
+        final done = value >= 1;
+        return Tooltip(
+          message: done ? 'Página contada' : 'Contando esta página…',
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: done
+                ? Icon(
+                    Icons.check_circle_rounded,
+                    size: 16,
+                    color: t.readerFg.withValues(alpha: 0.85),
+                  )
+                : CircularProgressIndicator(
+                    value: value,
+                    strokeWidth: 2,
+                    backgroundColor: t.readerFg.withValues(alpha: 0.18),
+                    color: t.readerFg.withValues(alpha: 0.85),
+                  ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.visible,
@@ -677,6 +792,7 @@ class _BottomBar extends StatelessWidget {
     required this.pageCount,
     required this.pageMode,
     required this.dao,
+    required this.dwell,
     required this.onChanged,
     required this.onJump,
     required this.onToggleMode,
@@ -688,6 +804,7 @@ class _BottomBar extends StatelessWidget {
   final int pageCount;
   final String pageMode;
   final LibraryDao dao;
+  final ValueListenable<double> dwell;
   final ValueChanged<int> onChanged;
   final Future<void> Function(int page) onJump;
   final Future<void> Function() onToggleMode;
@@ -747,6 +864,8 @@ class _BottomBar extends StatelessWidget {
                             ),
                           ),
                           const Spacer(),
+                          _DwellRing(progress: dwell),
+                          const SizedBox(width: 6),
                           StreamBuilder<int>(
                             stream: dao.watchPagesReadOn(DateTime.now()),
                             builder: (context, snapshot) {
