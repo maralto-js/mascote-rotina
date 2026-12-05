@@ -18,12 +18,13 @@ class Tasks extends Table {
 
   DateTimeColumn get completedAt => dateTime().nullable()();
   IntColumn get notifId => integer().nullable()();
-  TextColumn get projectId => text().nullable()(); // reservado para a Fase 3
+  TextColumn get projectId => text().nullable()();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  /// inbox|active|someday — captura cai em inbox, triagem decide o resto.
+  TextColumn get bucket => text().withDefault(const Constant('active'))();
+
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
 /// Chave-valor para preferências simples (silêncio, meta diária, mascote).
@@ -58,8 +59,9 @@ class Books extends Table {
   IntColumn get pageCount => integer()();
   TextColumn get coverPath => text().nullable()();
 
-  TextColumn get shelf =>
-      text().withDefault(const Constant('reading'))(); // want|reading|done|dropped
+  TextColumn get shelf => text().withDefault(
+    const Constant('reading'),
+  )(); // want|reading|done|dropped
   IntColumn get lastPage => integer().withDefault(const Constant(0))();
   IntColumn get maxPage => integer().withDefault(const Constant(0))();
   TextColumn get pageMode =>
@@ -122,6 +124,69 @@ class BookReads extends Table {
       text().references(Books, #id, onDelete: KeyAction.cascade)();
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get finishedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Um resultado com uma próxima ação. Sem próxima ação, aparece em destaque.
+class Projects extends Table {
+  TextColumn get id => text().clientDefault(() => uuid.v4())();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
+  TextColumn get outcome => text().nullable()(); // "o que é estar pronto"
+  TextColumn get status => text().withDefault(
+    const Constant('active'),
+  )(); // active|paused|done|archived
+
+  /// Tarefa marcada como próxima ação. Sem FK para não criar ciclo com Tasks.
+  TextColumn get nextActionId => text().nullable()();
+
+  IntColumn get staleDays => integer().withDefault(const Constant(14))();
+  DateTimeColumn get lastActivityAt => dateTime().nullable()();
+  DateTimeColumn get archivedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Uma revisão por semana (segunda-feira, 00:00 local). Guarda o retrato
+/// numérico da semana: apagar tarefas depois não muda o histórico.
+class WeeklyReviews extends Table {
+  TextColumn get id => text().clientDefault(() => uuid.v4())();
+  DateTimeColumn get weekStart => dateTime()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  /// Passo em que a revisão parou (0 a 4), para retomar no meio.
+  IntColumn get currentStep => integer().withDefault(const Constant(0))();
+
+  IntColumn get tasksDoneSnapshot => integer().withDefault(const Constant(0))();
+  IntColumn get tasksOpenSnapshot => integer().withDefault(const Constant(0))();
+  IntColumn get pagesReadSnapshot => integer().withDefault(const Constant(0))();
+  IntColumn get focusMinutesSnapshot =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get mood => integer().nullable()(); // 1..5
+
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {weekStart},
+  ];
+}
+
+/// Até três prioridades escolhidas no passo 4 da revisão.
+class ReviewFocus extends Table {
+  TextColumn get id => text().clientDefault(() => uuid.v4())();
+  TextColumn get reviewId =>
+      text().references(WeeklyReviews, #id, onDelete: KeyAction.cascade)();
+  IntColumn get rank => integer()(); // 1..3
+  TextColumn get title => text()(); // cópia do título naquele momento
+  TextColumn get taskId => text().nullable()(); // pode ser apagada depois
 
   @override
   Set<Column> get primaryKey => {id};

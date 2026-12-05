@@ -8,11 +8,12 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 
 | Versão | Fase | Conteúdo |
 |---|---|---|
-| `0.1.0+5` | 0 e 1 | tarefas, lembretes, tema claro/escuro, Capi em perfil e Capi vivo |
-| **`0.2.1+7`** | **2** | **biblioteca, importação por PDF, leitor, meta diária, mapa de páginas** |
-| próximo | 3 | projetos e revisão semanal |
+| `0.1.0+5` | 0 e 1 | tarefas, tema claro/escuro, Capi em perfil e Capi vivo |
+| `0.2.1+7` | 2 | biblioteca, importação por PDF, leitor, meta diária, mapa de páginas |
+| **`0.3.0+8`** | **3** | **projetos, caixa de entrada, revisão semanal, prioridades e projeto parado** |
+| próximo | 4 | modo foco com bloqueio de apps |
 
-Screenshots em [`screenshots/fase2/`](screenshots/fase2).
+Screenshots em [`screenshots/fase2/`](screenshots/fase2) e [`screenshots/fase3/`](screenshots/fase3).
 
 ## Stack
 
@@ -20,7 +21,8 @@ Screenshots em [`screenshots/fase2/`](screenshots/fase2).
 - Drift (SQLite) com streams direto nos `StreamBuilder`, sem state management externo
 - pdfrx 3.2.0 para o leitor
 - file_picker 13.4.1 (SAF), crypto 3.0.8 (SHA-256), path 1.9.1
-- `flutter_local_notifications` 22.0.1, `compileSdk 36`, AGP 9.3.1, Gradle 9.5.0
+- `compileSdk 36`, AGP 9.3.1, Gradle 9.5.0
+- Sem notificações ainda: o adiamento com alarme e a captura pela notificação ficam para o polimento
 
 ## Como rodar
 
@@ -44,16 +46,17 @@ flutter build apk --release
 
 ```
 lib/
-  app.dart, app_shell.dart        abas Tarefas/Biblioteca
+  app.dart, app_shell.dart        abas Tarefas/Projetos/Biblioteca
   core/db/                        Drift: schema, DAOs, migrações
   core/storage/                   canal nativo (tela ligada, armazenamento)
   core/theme/                     tokens de cor, tipografia, espaçamento
-  features/tasks/                 tarefas, lembretes, cartão do dia
+  features/tasks/                 tarefas, cartão do dia, editor
+  features/plan/                  projetos, caixa de entrada, revisão, home
   features/library/               estante, importação, detalhe, leitor, mapa
   features/mascot/                Capi vetorial e rig de animação
 android/app/src/main/kotlin/      canal `mascote/storage` e keep-screen-on
 docs/plano/                       plano completo, fase por fase, e decisões
-test/                             testes de DAO (15)
+test/                             testes de DAO (23)
 ```
 
 ## Decisões que valem lembrar
@@ -63,5 +66,10 @@ test/                             testes de DAO (15)
 - `page_reads` é a fonte da meta e do mapa (páginas distintas); `books.maxPage` é só a posição de progresso.
 - Remover o arquivo mantém capa, mapa e histórico; reimportar o mesmo PDF (SHA-256) reconecta em vez de duplicar.
 - O leitor é sempre escuro e força ícones claros na barra do sistema.
+- Toda captura cai na **caixa de entrada**; organizar é trabalho da revisão, não do impulso.
+- **Projeto = resultado + próxima ação.** Sem próxima ação, o cartão avisa em âmbar no detalhe e na lista.
+- A revisão é uma por semana (segunda 00:00), com progresso salvo por passo e no máximo 3 prioridades.
+- O retrato da revisão é congelado no fechamento: apagar tarefas depois não muda o histórico.
+- Projeto parado aparece **uma vez por dia** e só volta depois de 7 dias — o Capi pergunta, não cobra.
 
 O plano detalhado, com custos, riscos e testes de aceitação, está em [`docs/plano/`](docs/plano).

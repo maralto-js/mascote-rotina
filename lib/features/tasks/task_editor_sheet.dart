@@ -5,24 +5,33 @@ import '../../core/db/task_dao.dart';
 import '../../core/theme/app_theme.dart';
 import 'task_format.dart';
 
-Future<void> showTaskEditor(
+Future<Task?> showTaskEditor(
   BuildContext context, {
   required TaskDao dao,
   Task? task,
+  String? projectId,
 }) {
-  return showModalBottomSheet<void>(
+  return showModalBottomSheet<Task>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => TaskEditorSheet(dao: dao, task: task),
+    builder: (_) => TaskEditorSheet(dao: dao, task: task, projectId: projectId),
   );
 }
 
 class TaskEditorSheet extends StatefulWidget {
-  const TaskEditorSheet({super.key, required this.dao, this.task});
+  const TaskEditorSheet({
+    super.key,
+    required this.dao,
+    this.task,
+    this.projectId,
+  });
 
   final TaskDao dao;
   final Task? task;
+
+  /// Projeto onde a tarefa nova nasce. Ignorado ao editar.
+  final String? projectId;
 
   @override
   State<TaskEditorSheet> createState() => _TaskEditorSheetState();
@@ -104,8 +113,13 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     if (picked == null) return;
     final day = _dueAt ?? DateTime.now();
     setState(() {
-      _dueAt =
-          DateTime(day.year, day.month, day.day, picked.hour, picked.minute);
+      _dueAt = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        picked.hour,
+        picked.minute,
+      );
     });
   }
 
@@ -127,13 +141,16 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
 
     try {
       if (_isNew) {
-        await widget.dao.createTask(
+        final created = await widget.dao.createTask(
           title: title,
           notes: _notes.text,
           dueAt: _dueAt,
           repeatKind: _repeatKind,
           repeatDays: days,
+          projectId: widget.projectId,
         );
+        if (!mounted) return;
+        Navigator.of(context).pop(created);
       } else {
         await widget.dao.updateTask(
           widget.task!.id,
@@ -143,9 +160,9 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
           repeatKind: _repeatKind,
           repeatDays: days,
         );
+        if (!mounted) return;
+        Navigator.of(context).pop(widget.task);
       }
-      if (!mounted) return;
-      Navigator.of(context).pop();
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -164,8 +181,10 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final footerBottom = 16 + (bottomInset > 0 ? bottomInset : safeBottom);
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final maxHeight =
-        (screenHeight * 0.92 - bottomInset).clamp(260.0, screenHeight);
+    final maxHeight = (screenHeight * 0.92 - bottomInset).clamp(
+      260.0,
+      screenHeight,
+    );
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -256,13 +275,15 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                       ),
                       ChoiceChip(
                         label: const Text('Hoje'),
-                        selected: _dueAt != null &&
+                        selected:
+                            _dueAt != null &&
                             dateOnly(_dueAt!) == dateOnly(now),
                         onSelected: (_) => _setDay(now),
                       ),
                       ChoiceChip(
                         label: const Text('Amanhã'),
-                        selected: _dueAt != null &&
+                        selected:
+                            _dueAt != null &&
                             dateOnly(_dueAt!) ==
                                 dateOnly(now.add(const Duration(days: 1))),
                         onSelected: (_) =>

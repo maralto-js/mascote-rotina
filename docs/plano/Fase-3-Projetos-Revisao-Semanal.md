@@ -256,3 +256,39 @@ Estimativa: **5 a 7 dias** em tempo parcial **[D]**.
 | Projeto parado virar perseguição | 1 cartão por dia, 7 dias de silêncio por projeto |
 | Snapshot divergir da realidade | é retrato por definição; não é recalculado depois |
 | Widget exigir licença duvidosa | M5 é opcional e cortável sem afetar o resto |
+
+---
+
+## 11. Status de implementação (v0.3.0+8)
+
+### Entregue
+
+- **Schema v3** com `Projects`, `WeeklyReviews` (mais `currentStep`), `ReviewFocus` e `Tasks.bucket`; migração `from < 3` testada sobre um banco v2 real do emulador (nenhuma tarefa, livro ou página perdida).
+- **Projetos** — lista com filtros (Ativos, Parados, Pausados, Concluídos, Arquivados), contador, cartão com resultado, próxima ação e tempo desde a última atividade; detalhe com próxima ação, tarefas, editar, pausar, concluir, arquivar, restaurar e excluir (as tarefas sobrevivem soltas).
+- **Caixa de entrada** — captura de uma linha pelo botão "Anotar" da home (e da própria caixa), triagem em quatro decisões (projeto, tarefa, algum dia, lixo), seção "Algum dia" para reativar ou devolver à caixa, e desfazer do lixo.
+- **Revisão semanal** — 4 passos (Fechar, Esvaziar, Revisar projetos, Escolher), uma por semana, com retomada no passo salvo, humor 1–5, notas, até 3 prioridades e retrato numérico congelado no fechamento. Histórico por semana abre a revisão correspondente.
+- **Home** — prioridades da revisão concluída mais recente, cartão da caixa + revisão, captura rápida e cartão de projeto parado com Capi (Continuar/Pausar/Arquivar), no máximo uma vez por dia e com 7 dias de silêncio por projeto.
+- **Testes** — 23/23 verdes; 8 testes novos de DAO cobrem uma revisão por semana, retomada, snapshot imutável, limite de 3 prioridades, captura/triagem, exclusão de projeto e a regra do projeto parado.
+
+### Decisões tomadas durante a implementação
+
+- `WeeklyReviews.currentStep` foi adicionado ao schema para a retomada; as notas também são salvas a cada transição de passo, não só no fechamento.
+- O botão flutuante da home virou **Anotar** (caixa de entrada); o editor completo de tarefa (data, repetição) fica no **+** do cabeçalho, no estado vazio e no detalhe do projeto.
+- A próxima ação é validada na aplicação: se a tarefa foi concluída ou apagada, o projeto mostra "Sem próxima ação" e pede outra.
+- O cartão de projeto parado usa `app_settings` (`stale_card_day` e `stale_snooze_<id>`), sem tabela nova.
+- Os filtros de projeto usam `Wrap` para todos os estados ficarem visíveis em telas estreitas.
+
+### Fora desta versão (polimento)
+
+- **Adiar com notificação** e **captura pela ação da notificação** (testes 7 e 8 do plano): o app ainda não tem `flutter_local_notifications` instalado. O adiamento de data já existe no editor de tarefa, mas sem alarme.
+- Atalhos de teclado `1`–`4` no passo 2: a triagem é toda por toque.
+- Widget de tela inicial (M5 opcional).
+- Sincronização entre aparelhos, kanban e qualquer forma de cobrança: continuam explicitamente fora.
+
+### Verificação no emulador
+
+- Instalação por cima da `0.2.1+7` com dados reais: migração v2→v3 sem perda; meta 13/30 e livro preservados.
+- Fluxo completo: capturar "Comprar" → triar como tarefa → criar projeto "Organizar" → criar próxima ação "Separar" → revisão 4 passos com humor "Boa" e nota → prioridade na home → fechar, reabrir no passo 3 e retomar → projeto forçado a 30 dias sem atividade → cartão do Capi → Continuar → silêncio.
+- `flutter analyze` limpo e `flutter test` 23/23.
+- Screenshots em `screenshots/fase3/`.
+- APK `0.3.0+8`, 84,2 MB, mesma assinatura das versões anteriores.

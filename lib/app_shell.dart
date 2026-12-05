@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/db/app_database.dart';
 import 'features/library/library_page.dart';
+import 'features/plan/projects_page.dart';
 import 'features/tasks/tasks_page.dart';
 
 class AppShell extends StatefulWidget {
@@ -24,8 +25,9 @@ class _AppShellState extends State<AppShell> {
         children: [
           TasksPage(
             database: widget.database,
-            onOpenLibrary: () => setState(() => _index = 1),
+            onOpenLibrary: () => setState(() => _index = 2),
           ),
+          ProjectsPage(database: widget.database),
           LibraryPage(database: widget.database),
         ],
       ),
@@ -37,6 +39,11 @@ class _AppShellState extends State<AppShell> {
             icon: Icon(Icons.checklist_rounded),
             selectedIcon: Icon(Icons.checklist_rounded),
             label: 'Tarefas',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.folder_outlined),
+            selectedIcon: Icon(Icons.folder_rounded),
+            label: 'Projetos',
           ),
           NavigationDestination(
             icon: Icon(Icons.auto_stories_outlined),

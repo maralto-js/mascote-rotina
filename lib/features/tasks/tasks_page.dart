@@ -6,6 +6,8 @@ import '../../core/db/task_dao.dart';
 import '../../core/theme/app_theme.dart';
 import '../library/reading_home_card.dart';
 import '../mascot/capi_portrait.dart';
+import '../plan/plan_home_cards.dart';
+import '../plan/quick_capture_sheet.dart';
 import 'task_editor_sheet.dart';
 import 'task_format.dart';
 import 'task_tile.dart';
@@ -32,13 +34,13 @@ class _TasksPageState extends State<TasksPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
         statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
         systemNavigationBarColor: t.bg,
         systemNavigationBarDividerColor: Colors.transparent,
-        systemNavigationBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness: isDark
+            ? Brightness.light
+            : Brightness.dark,
         systemStatusBarContrastEnforced: false,
         systemNavigationBarContrastEnforced: false,
       ),
@@ -49,7 +51,7 @@ class _TasksPageState extends State<TasksPage> {
             SafeArea(
               bottom: false,
               child: StreamBuilder<List<Task>>(
-                stream: _dao.watchAllTasks(),
+                stream: _dao.watchActiveTasks(),
                 builder: (context, snapshot) {
                   if (!snapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
@@ -62,17 +64,17 @@ class _TasksPageState extends State<TasksPage> {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 170),
                     children: [
-                      _Header(now: now),
+                      _Header(now: now, onCreate: _openEditor),
                       const SizedBox(height: 20),
-                      _TodayCard(
-                        stats: stats,
-                        showMascot: tasks.isNotEmpty,
-                      ),
+                      _TodayCard(stats: stats, showMascot: tasks.isNotEmpty),
+                      WeeklyFocusCard(database: widget.database),
                       const SizedBox(height: 14),
                       ReadingHomeCard(
                         database: widget.database,
                         onOpenLibrary: widget.onOpenLibrary,
                       ),
+                      PlanHomeCard(database: widget.database),
+                      StaleProjectCard(database: widget.database),
                       const SizedBox(height: 26),
                       if (tasks.isEmpty)
                         _EmptyState(onCreate: _openEditor)
@@ -93,9 +95,9 @@ class _TasksPageState extends State<TasksPage> {
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: _openEditor,
-          icon: const Icon(Icons.add_rounded),
-          label: const Text('Nova tarefa'),
+          onPressed: () => showQuickCapture(context, dao: _dao),
+          icon: const Icon(Icons.bolt_rounded),
+          label: const Text('Anotar'),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       ),
@@ -111,8 +113,9 @@ class _TasksPageState extends State<TasksPage> {
     for (final entry in buckets.entries) {
       entry.value.sort((a, b) {
         if (entry.key == TaskBucket.done) {
-          return (b.completedAt ?? b.updatedAt)
-              .compareTo(a.completedAt ?? a.updatedAt);
+          return (b.completedAt ?? b.updatedAt).compareTo(
+            a.completedAt ?? a.updatedAt,
+          );
         }
         final da = a.dueAt;
         final db = b.dueAt;
@@ -151,23 +154,27 @@ class _TasksPageState extends State<TasksPage> {
       final dotColor = _bucketColor(bucket, t);
 
       if (bucket == TaskBucket.done) {
-        children.add(_SectionHeader(
-          label: labels[bucket]!,
-          count: items.length,
-          dotColor: dotColor,
-          expanded: _showDone,
-          onTap: () => setState(() => _showDone = !_showDone),
-        ));
+        children.add(
+          _SectionHeader(
+            label: labels[bucket]!,
+            count: items.length,
+            dotColor: dotColor,
+            expanded: _showDone,
+            onTap: () => setState(() => _showDone = !_showDone),
+          ),
+        );
         if (_showDone) {
           children.add(const SizedBox(height: 8));
           children.addAll(items.map((task) => _taskItem(task, now)));
         }
       } else {
-        children.add(_SectionHeader(
-          label: labels[bucket]!,
-          count: items.length,
-          dotColor: dotColor,
-        ));
+        children.add(
+          _SectionHeader(
+            label: labels[bucket]!,
+            count: items.length,
+            dotColor: dotColor,
+          ),
+        );
         children.add(const SizedBox(height: 8));
         children.addAll(items.map((task) => _taskItem(task, now)));
       }
@@ -242,9 +249,7 @@ class _TasksPageState extends State<TasksPage> {
         title: const Text('Excluir tarefa?'),
         content: Text(
           '“${task.title}” será removida da lista.',
-          style: Theme.of(dialogContext)
-              .textTheme
-              .bodyMedium
+          style: Theme.of(dialogContext).textTheme.bodyMedium
               ?.copyWith(color: t.inkSoft),
         ),
         actions: [
@@ -270,34 +275,49 @@ class _TasksPageState extends State<TasksPage> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.now});
+  const _Header({required this.now, required this.onCreate});
 
   final DateTime now;
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final type = context.type;
 
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          greeting(now).toUpperCase(),
-          style: type.labelSmall?.copyWith(
-            color: t.inkSoft,
-            letterSpacing: 1.4,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                greeting(now).toUpperCase(),
+                style: type.labelSmall?.copyWith(
+                  color: t.inkSoft,
+                  letterSpacing: 1.4,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text('Tarefas', style: type.displaySmall?.copyWith(color: t.ink)),
+              const SizedBox(height: 4),
+              Text(
+                longDate(now),
+                style: type.bodyMedium?.copyWith(color: t.inkSoft),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          'Tarefas',
-          style: type.displaySmall?.copyWith(color: t.ink),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          longDate(now),
-          style: type.bodyMedium?.copyWith(color: t.inkSoft),
+        IconButton(
+          onPressed: onCreate,
+          icon: const Icon(Icons.add_rounded),
+          tooltip: 'Nova tarefa com data',
+          style: IconButton.styleFrom(
+            backgroundColor: t.surface,
+            side: BorderSide(color: t.line),
+          ),
+          color: t.ink,
         ),
       ],
     );
@@ -361,21 +381,23 @@ class _TodayCard extends StatelessWidget {
     final type = context.type;
     final empty = stats.totalToday == 0;
 
-    final headline = empty ? 'Dia livre' : '${stats.doneToday} de ${stats.totalToday}';
+    final headline = empty
+        ? 'Dia livre'
+        : '${stats.doneToday} de ${stats.totalToday}';
     final caption = empty ? 'nada marcado para hoje' : 'concluídas hoje';
     final support = empty
         ? 'Aproveite o dia.'
         : stats.overdue > 0
-            ? '${stats.overdue} ${stats.overdue == 1 ? 'atrasada' : 'atrasadas'}'
-            : stats.pending > 0
-                ? '${stats.pending} ${stats.pending == 1 ? 'pendente' : 'pendentes'} no total'
-                : 'Tudo concluído';
+        ? '${stats.overdue} ${stats.overdue == 1 ? 'atrasada' : 'atrasadas'}'
+        : stats.pending > 0
+        ? '${stats.pending} ${stats.pending == 1 ? 'pendente' : 'pendentes'} no total'
+        : 'Tudo concluído';
 
     return Semantics(
       label: empty
           ? 'Dia livre, nada marcado para hoje'
           : '${stats.doneToday} de ${stats.totalToday} concluídas hoje. '
-              '${stats.pending} pendentes no total.',
+                '${stats.pending} pendentes no total.',
       child: Container(
         decoration: BoxDecoration(
           color: t.accentSoft,
@@ -449,12 +471,14 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: value),
-      duration:
-          reduceMotion ? Duration.zero : const Duration(milliseconds: 420),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 420),
       curve: Curves.easeOutCubic,
       builder: (context, animated, child) {
         return ClipRRect(
@@ -533,7 +557,8 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final type = context.type;
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     final content = Row(
       children: [
