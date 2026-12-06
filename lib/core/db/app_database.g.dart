@@ -5252,6 +5252,524 @@ class ReviewFocusCompanion extends UpdateCompanion<ReviewFocusData> {
   }
 }
 
+class $FocusSessionsTable extends FocusSessions
+    with TableInfo<$FocusSessionsTable, FocusSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FocusSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => uuid.v4(),
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _goalPagesMeta = const VerificationMeta(
+    'goalPages',
+  );
+  @override
+  late final GeneratedColumn<int> goalPages = GeneratedColumn<int>(
+    'goal_pages',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startPagesMeta = const VerificationMeta(
+    'startPages',
+  );
+  @override
+  late final GeneratedColumn<int> startPages = GeneratedColumn<int>(
+    'start_pages',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _endPagesMeta = const VerificationMeta(
+    'endPages',
+  );
+  @override
+  late final GeneratedColumn<int> endPages = GeneratedColumn<int>(
+    'end_pages',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _completedMeta = const VerificationMeta(
+    'completed',
+  );
+  @override
+  late final GeneratedColumn<bool> completed = GeneratedColumn<bool>(
+    'completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("completed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _endedReasonMeta = const VerificationMeta(
+    'endedReason',
+  );
+  @override
+  late final GeneratedColumn<String> endedReason = GeneratedColumn<String>(
+    'ended_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    startedAt,
+    endedAt,
+    goalPages,
+    startPages,
+    endPages,
+    completed,
+    endedReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'focus_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FocusSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    if (data.containsKey('goal_pages')) {
+      context.handle(
+        _goalPagesMeta,
+        goalPages.isAcceptableOrUnknown(data['goal_pages']!, _goalPagesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalPagesMeta);
+    }
+    if (data.containsKey('start_pages')) {
+      context.handle(
+        _startPagesMeta,
+        startPages.isAcceptableOrUnknown(data['start_pages']!, _startPagesMeta),
+      );
+    }
+    if (data.containsKey('end_pages')) {
+      context.handle(
+        _endPagesMeta,
+        endPages.isAcceptableOrUnknown(data['end_pages']!, _endPagesMeta),
+      );
+    }
+    if (data.containsKey('completed')) {
+      context.handle(
+        _completedMeta,
+        completed.isAcceptableOrUnknown(data['completed']!, _completedMeta),
+      );
+    }
+    if (data.containsKey('ended_reason')) {
+      context.handle(
+        _endedReasonMeta,
+        endedReason.isAcceptableOrUnknown(
+          data['ended_reason']!,
+          _endedReasonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FocusSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FocusSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ended_at'],
+      ),
+      goalPages: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}goal_pages'],
+      )!,
+      startPages: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_pages'],
+      )!,
+      endPages: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_pages'],
+      )!,
+      completed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}completed'],
+      )!,
+      endedReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ended_reason'],
+      ),
+    );
+  }
+
+  @override
+  $FocusSessionsTable createAlias(String alias) {
+    return $FocusSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class FocusSession extends DataClass implements Insertable<FocusSession> {
+  final String id;
+  final DateTime startedAt;
+  final DateTime? endedAt;
+  final int goalPages;
+  final int startPages;
+  final int endPages;
+  final bool completed;
+
+  /// goal|manual — como a sessão terminou.
+  final String? endedReason;
+  const FocusSession({
+    required this.id,
+    required this.startedAt,
+    this.endedAt,
+    required this.goalPages,
+    required this.startPages,
+    required this.endPages,
+    required this.completed,
+    this.endedReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<DateTime>(endedAt);
+    }
+    map['goal_pages'] = Variable<int>(goalPages);
+    map['start_pages'] = Variable<int>(startPages);
+    map['end_pages'] = Variable<int>(endPages);
+    map['completed'] = Variable<bool>(completed);
+    if (!nullToAbsent || endedReason != null) {
+      map['ended_reason'] = Variable<String>(endedReason);
+    }
+    return map;
+  }
+
+  FocusSessionsCompanion toCompanion(bool nullToAbsent) {
+    return FocusSessionsCompanion(
+      id: Value(id),
+      startedAt: Value(startedAt),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+      goalPages: Value(goalPages),
+      startPages: Value(startPages),
+      endPages: Value(endPages),
+      completed: Value(completed),
+      endedReason: endedReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedReason),
+    );
+  }
+
+  factory FocusSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FocusSession(
+      id: serializer.fromJson<String>(json['id']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
+      goalPages: serializer.fromJson<int>(json['goalPages']),
+      startPages: serializer.fromJson<int>(json['startPages']),
+      endPages: serializer.fromJson<int>(json['endPages']),
+      completed: serializer.fromJson<bool>(json['completed']),
+      endedReason: serializer.fromJson<String?>(json['endedReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'endedAt': serializer.toJson<DateTime?>(endedAt),
+      'goalPages': serializer.toJson<int>(goalPages),
+      'startPages': serializer.toJson<int>(startPages),
+      'endPages': serializer.toJson<int>(endPages),
+      'completed': serializer.toJson<bool>(completed),
+      'endedReason': serializer.toJson<String?>(endedReason),
+    };
+  }
+
+  FocusSession copyWith({
+    String? id,
+    DateTime? startedAt,
+    Value<DateTime?> endedAt = const Value.absent(),
+    int? goalPages,
+    int? startPages,
+    int? endPages,
+    bool? completed,
+    Value<String?> endedReason = const Value.absent(),
+  }) => FocusSession(
+    id: id ?? this.id,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+    goalPages: goalPages ?? this.goalPages,
+    startPages: startPages ?? this.startPages,
+    endPages: endPages ?? this.endPages,
+    completed: completed ?? this.completed,
+    endedReason: endedReason.present ? endedReason.value : this.endedReason,
+  );
+  FocusSession copyWithCompanion(FocusSessionsCompanion data) {
+    return FocusSession(
+      id: data.id.present ? data.id.value : this.id,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      goalPages: data.goalPages.present ? data.goalPages.value : this.goalPages,
+      startPages: data.startPages.present
+          ? data.startPages.value
+          : this.startPages,
+      endPages: data.endPages.present ? data.endPages.value : this.endPages,
+      completed: data.completed.present ? data.completed.value : this.completed,
+      endedReason: data.endedReason.present
+          ? data.endedReason.value
+          : this.endedReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FocusSession(')
+          ..write('id: $id, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('goalPages: $goalPages, ')
+          ..write('startPages: $startPages, ')
+          ..write('endPages: $endPages, ')
+          ..write('completed: $completed, ')
+          ..write('endedReason: $endedReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    startedAt,
+    endedAt,
+    goalPages,
+    startPages,
+    endPages,
+    completed,
+    endedReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FocusSession &&
+          other.id == this.id &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt &&
+          other.goalPages == this.goalPages &&
+          other.startPages == this.startPages &&
+          other.endPages == this.endPages &&
+          other.completed == this.completed &&
+          other.endedReason == this.endedReason);
+}
+
+class FocusSessionsCompanion extends UpdateCompanion<FocusSession> {
+  final Value<String> id;
+  final Value<DateTime> startedAt;
+  final Value<DateTime?> endedAt;
+  final Value<int> goalPages;
+  final Value<int> startPages;
+  final Value<int> endPages;
+  final Value<bool> completed;
+  final Value<String?> endedReason;
+  final Value<int> rowid;
+  const FocusSessionsCompanion({
+    this.id = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.goalPages = const Value.absent(),
+    this.startPages = const Value.absent(),
+    this.endPages = const Value.absent(),
+    this.completed = const Value.absent(),
+    this.endedReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FocusSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime startedAt,
+    this.endedAt = const Value.absent(),
+    required int goalPages,
+    this.startPages = const Value.absent(),
+    this.endPages = const Value.absent(),
+    this.completed = const Value.absent(),
+    this.endedReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : startedAt = Value(startedAt),
+       goalPages = Value(goalPages);
+  static Insertable<FocusSession> custom({
+    Expression<String>? id,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? endedAt,
+    Expression<int>? goalPages,
+    Expression<int>? startPages,
+    Expression<int>? endPages,
+    Expression<bool>? completed,
+    Expression<String>? endedReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (goalPages != null) 'goal_pages': goalPages,
+      if (startPages != null) 'start_pages': startPages,
+      if (endPages != null) 'end_pages': endPages,
+      if (completed != null) 'completed': completed,
+      if (endedReason != null) 'ended_reason': endedReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FocusSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? startedAt,
+    Value<DateTime?>? endedAt,
+    Value<int>? goalPages,
+    Value<int>? startPages,
+    Value<int>? endPages,
+    Value<bool>? completed,
+    Value<String?>? endedReason,
+    Value<int>? rowid,
+  }) {
+    return FocusSessionsCompanion(
+      id: id ?? this.id,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      goalPages: goalPages ?? this.goalPages,
+      startPages: startPages ?? this.startPages,
+      endPages: endPages ?? this.endPages,
+      completed: completed ?? this.completed,
+      endedReason: endedReason ?? this.endedReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<DateTime>(endedAt.value);
+    }
+    if (goalPages.present) {
+      map['goal_pages'] = Variable<int>(goalPages.value);
+    }
+    if (startPages.present) {
+      map['start_pages'] = Variable<int>(startPages.value);
+    }
+    if (endPages.present) {
+      map['end_pages'] = Variable<int>(endPages.value);
+    }
+    if (completed.present) {
+      map['completed'] = Variable<bool>(completed.value);
+    }
+    if (endedReason.present) {
+      map['ended_reason'] = Variable<String>(endedReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FocusSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('goalPages: $goalPages, ')
+          ..write('startPages: $startPages, ')
+          ..write('endPages: $endPages, ')
+          ..write('completed: $completed, ')
+          ..write('endedReason: $endedReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5270,9 +5788,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ProjectsTable projects = $ProjectsTable(this);
   late final $WeeklyReviewsTable weeklyReviews = $WeeklyReviewsTable(this);
   late final $ReviewFocusTable reviewFocus = $ReviewFocusTable(this);
+  late final $FocusSessionsTable focusSessions = $FocusSessionsTable(this);
   late final TaskDao taskDao = TaskDao(this as AppDatabase);
   late final LibraryDao libraryDao = LibraryDao(this as AppDatabase);
   late final PlanDao planDao = PlanDao(this as AppDatabase);
+  late final FocusDao focusDao = FocusDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5289,6 +5809,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     projects,
     weeklyReviews,
     reviewFocus,
+    focusSessions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -9149,6 +9670,276 @@ typedef $$ReviewFocusTableProcessedTableManager =
       ReviewFocusData,
       PrefetchHooks Function({bool reviewId})
     >;
+typedef $$FocusSessionsTableCreateCompanionBuilder =
+    FocusSessionsCompanion Function({
+      Value<String> id,
+      required DateTime startedAt,
+      Value<DateTime?> endedAt,
+      required int goalPages,
+      Value<int> startPages,
+      Value<int> endPages,
+      Value<bool> completed,
+      Value<String?> endedReason,
+      Value<int> rowid,
+    });
+typedef $$FocusSessionsTableUpdateCompanionBuilder =
+    FocusSessionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> startedAt,
+      Value<DateTime?> endedAt,
+      Value<int> goalPages,
+      Value<int> startPages,
+      Value<int> endPages,
+      Value<bool> completed,
+      Value<String?> endedReason,
+      Value<int> rowid,
+    });
+
+class $$FocusSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $FocusSessionsTable> {
+  $$FocusSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get goalPages => $composableBuilder(
+    column: $table.goalPages,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startPages => $composableBuilder(
+    column: $table.startPages,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endPages => $composableBuilder(
+    column: $table.endPages,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get completed => $composableBuilder(
+    column: $table.completed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endedReason => $composableBuilder(
+    column: $table.endedReason,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FocusSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FocusSessionsTable> {
+  $$FocusSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get goalPages => $composableBuilder(
+    column: $table.goalPages,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startPages => $composableBuilder(
+    column: $table.startPages,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endPages => $composableBuilder(
+    column: $table.endPages,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get completed => $composableBuilder(
+    column: $table.completed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endedReason => $composableBuilder(
+    column: $table.endedReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FocusSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FocusSessionsTable> {
+  $$FocusSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get goalPages =>
+      $composableBuilder(column: $table.goalPages, builder: (column) => column);
+
+  GeneratedColumn<int> get startPages => $composableBuilder(
+    column: $table.startPages,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endPages =>
+      $composableBuilder(column: $table.endPages, builder: (column) => column);
+
+  GeneratedColumn<bool> get completed =>
+      $composableBuilder(column: $table.completed, builder: (column) => column);
+
+  GeneratedColumn<String> get endedReason => $composableBuilder(
+    column: $table.endedReason,
+    builder: (column) => column,
+  );
+}
+
+class $$FocusSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FocusSessionsTable,
+          FocusSession,
+          $$FocusSessionsTableFilterComposer,
+          $$FocusSessionsTableOrderingComposer,
+          $$FocusSessionsTableAnnotationComposer,
+          $$FocusSessionsTableCreateCompanionBuilder,
+          $$FocusSessionsTableUpdateCompanionBuilder,
+          (
+            FocusSession,
+            BaseReferences<_$AppDatabase, $FocusSessionsTable, FocusSession>,
+          ),
+          FocusSession,
+          PrefetchHooks Function()
+        > {
+  $$FocusSessionsTableTableManager(_$AppDatabase db, $FocusSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FocusSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FocusSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FocusSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
+                Value<int> goalPages = const Value.absent(),
+                Value<int> startPages = const Value.absent(),
+                Value<int> endPages = const Value.absent(),
+                Value<bool> completed = const Value.absent(),
+                Value<String?> endedReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FocusSessionsCompanion(
+                id: id,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                goalPages: goalPages,
+                startPages: startPages,
+                endPages: endPages,
+                completed: completed,
+                endedReason: endedReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required DateTime startedAt,
+                Value<DateTime?> endedAt = const Value.absent(),
+                required int goalPages,
+                Value<int> startPages = const Value.absent(),
+                Value<int> endPages = const Value.absent(),
+                Value<bool> completed = const Value.absent(),
+                Value<String?> endedReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FocusSessionsCompanion.insert(
+                id: id,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                goalPages: goalPages,
+                startPages: startPages,
+                endPages: endPages,
+                completed: completed,
+                endedReason: endedReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FocusSessionsTable, FocusSession>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FocusSessionsTable,
+                    FocusSession
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FocusSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FocusSessionsTable,
+      FocusSession,
+      $$FocusSessionsTableFilterComposer,
+      $$FocusSessionsTableOrderingComposer,
+      $$FocusSessionsTableAnnotationComposer,
+      $$FocusSessionsTableCreateCompanionBuilder,
+      $$FocusSessionsTableUpdateCompanionBuilder,
+      (
+        FocusSession,
+        BaseReferences<_$AppDatabase, $FocusSessionsTable, FocusSession>,
+      ),
+      FocusSession,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9175,4 +9966,6 @@ class $AppDatabaseManager {
       $$WeeklyReviewsTableTableManager(_db, _db.weeklyReviews);
   $$ReviewFocusTableTableManager get reviewFocus =>
       $$ReviewFocusTableTableManager(_db, _db.reviewFocus);
+  $$FocusSessionsTableTableManager get focusSessions =>
+      $$FocusSessionsTableTableManager(_db, _db.focusSessions);
 }

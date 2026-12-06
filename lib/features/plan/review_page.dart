@@ -1134,6 +1134,13 @@ class _DoneStep extends StatelessWidget {
             ],
           ),
         ),
+        if (review.focusMinutesSnapshot > 0) ...[
+          const SizedBox(height: 10),
+          Text(
+            '${review.focusMinutesSnapshot} min de foco nesta semana.',
+            style: type.bodySmall?.copyWith(color: t.inkSoft),
+          ),
+        ],
         if ((review.notes ?? '').isNotEmpty) ...[
           const SizedBox(height: 14),
           PlanCard(

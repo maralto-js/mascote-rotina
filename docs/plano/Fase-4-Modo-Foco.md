@@ -128,3 +128,43 @@ Launcher sempre liberado — sem isso o bloqueio entra em laço **[P]**.
 | OEM mata o serviço | isenção de bateria + notificação persistente |
 | Bloqueio acidental de app essencial | lista protegida + encerrar sessão |
 | Usuário ativa e se arrepende | "Encerrar sessão" sempre visível |
+
+---
+
+## 10. Status da entrega (0.4.0)
+
+Implementado e verificado no emulador `capi` (API 36):
+
+| Item | Estado |
+|---|---|
+| Schema v4 + `FocusSessions` + `FocusDao` | feito |
+| `FocusBlockerService` (foreground `specialUse`) | feito |
+| `LockOverlayActivity` com Capi vetorial | feito |
+| Canal `mascote/focus` | feito |
+| Aba "Foco", cartão na home, seleção de apps | feito |
+| Hook no leitor (`updateRemaining`) | feito |
+| Revisão semanal mostra minutos de foco | feito |
+| Testes `focus_dao_test.dart` | 5 testes, 28/28 no total |
+
+Verificação de runtime (emulador, APK release):
+
+1. Iniciar sessão → serviço em primeiro plano, notificação "Modo foco" (id 41).
+2. Abrir Calendar → overlay nativo em < 1 s, com "Faltam N páginas".
+3. "Continuar lendo" → volta ao app.
+4. "Preciso de 5 minutos" → contagem de 60 s, passe concedido, overlay fecha e o app bloqueado fica acessível por 5 min (contador em SharedPreferences, `emergency_count=1`).
+5. Meta cumprida (`remaining=0`) → serviço encerra, sessão fecha como `goal`, histórico mostra "meta cumprida".
+6. Lista de apps: seleção persiste em `app_settings.focus_allowed_apps` e em `FocusState.allowed`.
+7. Reiniciar o celular: nada inicia sozinho (serviço é `START_NOT_STICKY`, sem receiver de boot).
+
+### Desvios em relação ao plano
+
+- **Página conta com 3 s visíveis**, não 5 s: valor herdado do leitor da Fase 2 e mantido para não contar duas vezes a mesma página em telas pequenas.
+- **Passe de 5 min** tem contador nativo (60 s) no overlay, sem depender do Flutter; máximo 2/dia guardado em `SharedPreferences`, então continua valendo mesmo se o processo do app morrer.
+- **Lista de apps é congelada no início da sessão**: mudanças em "Apps liberados" só valem na próxima sessão.
+- **Bloqueio por `Activity` própria, não por janela `TYPE_APPLICATION_OVERLAY`**: a permissão "sobrepor outros apps" continua sendo pedida porque é ela que isenta o serviço de iniciar uma activity em segundo plano; a tela em si é uma `Activity` de tela cheia, não uma janela flutuante.
+
+### Pendências de polimento (não bloqueiam)
+
+- Medir bateria em 30 min de leitura num aparelho real.
+- Testar latência do overlay no aparelho do dia a dia (o emulador não representa OEM agressivo).
+- Opcional: botão de atalho do foco na notificação (hoje só "Encerrar sessão").

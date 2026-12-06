@@ -10,6 +10,7 @@ mixin _$PlanDaoMixin on DatabaseAccessor<AppDatabase> {
   $ReviewFocusTable get reviewFocus => attachedDatabase.reviewFocus;
   $BooksTable get books => attachedDatabase.books;
   $PageReadsTable get pageReads => attachedDatabase.pageReads;
+  $FocusSessionsTable get focusSessions => attachedDatabase.focusSessions;
   $AppSettingsTable get appSettings => attachedDatabase.appSettings;
   PlanDaoManager get managers => PlanDaoManager(this);
 }
@@ -29,6 +30,8 @@ class PlanDaoManager {
       $$BooksTableTableManager(_db.attachedDatabase, _db.books);
   $$PageReadsTableTableManager get pageReads =>
       $$PageReadsTableTableManager(_db.attachedDatabase, _db.pageReads);
+  $$FocusSessionsTableTableManager get focusSessions =>
+      $$FocusSessionsTableTableManager(_db.attachedDatabase, _db.focusSessions);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db.attachedDatabase, _db.appSettings);
 }

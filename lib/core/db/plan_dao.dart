@@ -11,16 +11,26 @@ class WeekSnapshot {
     required this.tasksDone,
     required this.tasksOpen,
     required this.pagesRead,
+    this.focusMinutes = 0,
   });
 
   final int tasksDone;
   final int tasksOpen;
   final int pagesRead;
+  final int focusMinutes;
 }
 
 /// Projetos, caixa de entrada e revisão semanal.
 @DriftAccessor(
-  tables: [Tasks, Projects, WeeklyReviews, ReviewFocus, PageReads, AppSettings],
+  tables: [
+    Tasks,
+    Projects,
+    WeeklyReviews,
+    ReviewFocus,
+    PageReads,
+    FocusSessions,
+    AppSettings,
+  ],
 )
 class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
   PlanDao(super.db);
@@ -237,10 +247,24 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
             pageReads.readOn.isSmallerThanValue(end),
       );
 
+    final focusRows =
+        await (select(focusSessions)..where(
+              (s) =>
+                  s.startedAt.isBiggerOrEqualValue(start) &
+                  s.startedAt.isSmallerThanValue(end) &
+                  s.endedAt.isNotNull(),
+            ))
+            .get();
+    var focusSeconds = 0;
+    for (final row in focusRows) {
+      focusSeconds += row.endedAt!.difference(row.startedAt).inSeconds;
+    }
+
     return WeekSnapshot(
       tasksDone: (await doneQuery.getSingle()).read(doneCount) ?? 0,
       tasksOpen: (await openQuery.getSingle()).read(openCount) ?? 0,
       pagesRead: (await pagesQuery.getSingle()).read(pages) ?? 0,
+      focusMinutes: focusSeconds ~/ 60,
     );
   }
 
@@ -257,6 +281,7 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
         tasksDoneSnapshot: Value(snapshot.tasksDone),
         tasksOpenSnapshot: Value(snapshot.tasksOpen),
         pagesReadSnapshot: Value(snapshot.pagesRead),
+        focusMinutesSnapshot: Value(snapshot.focusMinutes),
         mood: Value(mood),
         notes: Value(_emptyToNull(notes)),
       ),

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'focus_dao.dart';
 import 'library_dao.dart';
 import 'plan_dao.dart';
 import 'tables.dart';
@@ -22,15 +23,16 @@ part 'app_database.g.dart';
     Projects,
     WeeklyReviews,
     ReviewFocus,
+    FocusSessions,
   ],
-  daos: [TaskDao, LibraryDao, PlanDao],
+  daos: [TaskDao, LibraryDao, PlanDao, FocusDao],
 )
 class AppDatabase extends _$AppDatabase {
   /// O executor é injetável para os testes usarem `NativeDatabase.memory()`.
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,6 +52,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(projects);
         await m.createTable(weeklyReviews);
         await m.createTable(reviewFocus);
+      }
+      if (from < 4) {
+        await m.createTable(focusSessions);
       }
     },
     beforeOpen: (details) async {

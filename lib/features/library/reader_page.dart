@@ -8,6 +8,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/db/library_dao.dart';
+import '../../core/focus/focus_bridge.dart';
 import '../../core/storage/device_storage.dart';
 import '../../core/theme/app_theme.dart';
 import 'library_format.dart';
@@ -212,6 +213,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       return;
     }
 
+    await _syncFocusProgress();
+
     if (justCompleted && !_completionShown && mounted && !_disposing) {
       _completionShown = true;
       HapticFeedback.mediumImpact();
@@ -224,6 +227,17 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
           ),
         ),
       );
+    }
+  }
+
+  /// Avisa o serviço de foco para liberar os apps quando a meta fecha.
+  Future<void> _syncFocusProgress() async {
+    try {
+      final goal = await _dao.dailyGoal();
+      final read = await _dao.pagesReadOn(DateTime.now());
+      await FocusBridge.updateRemaining(goal - read);
+    } catch (_) {
+      // Sem canal nativo ou serviço parado: a leitura segue normalmente.
     }
   }
 

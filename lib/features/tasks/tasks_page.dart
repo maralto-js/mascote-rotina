@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/db/app_database.dart';
 import '../../core/db/task_dao.dart';
 import '../../core/theme/app_theme.dart';
+import '../focus/focus_home_card.dart';
 import '../library/reading_home_card.dart';
 import '../mascot/capi_portrait.dart';
 import '../plan/plan_home_cards.dart';
@@ -74,6 +75,7 @@ class _TasksPageState extends State<TasksPage> {
                         onOpenLibrary: widget.onOpenLibrary,
                       ),
                       PlanHomeCard(database: widget.database),
+                      FocusHomeCard(database: widget.database),
                       StaleProjectCard(database: widget.database),
                       const SizedBox(height: 26),
                       if (tasks.isEmpty)

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/db/app_database.dart';
+import 'features/focus/focus_page.dart';
 import 'features/library/library_page.dart';
 import 'features/plan/projects_page.dart';
 import 'features/tasks/tasks_page.dart';
@@ -25,10 +26,11 @@ class _AppShellState extends State<AppShell> {
         children: [
           TasksPage(
             database: widget.database,
-            onOpenLibrary: () => setState(() => _index = 2),
+            onOpenLibrary: () => setState(() => _index = 3),
           ),
           ProjectsPage(database: widget.database),
           LibraryPage(database: widget.database),
+          FocusPage(database: widget.database),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -49,6 +51,11 @@ class _AppShellState extends State<AppShell> {
             icon: Icon(Icons.auto_stories_outlined),
             selectedIcon: Icon(Icons.auto_stories_rounded),
             label: 'Biblioteca',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.center_focus_strong_outlined),
+            selectedIcon: Icon(Icons.center_focus_strong_rounded),
+            label: 'Foco',
           ),
         ],
       ),

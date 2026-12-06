@@ -191,3 +191,21 @@ class ReviewFocus extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Uma sessão de modo foco. `startPages`/`endPages` são as páginas do dia no
+/// início e no fim, para medir o progresso sem depender do relógio do serviço.
+class FocusSessions extends Table {
+  TextColumn get id => text().clientDefault(() => uuid.v4())();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+  IntColumn get goalPages => integer()();
+  IntColumn get startPages => integer().withDefault(const Constant(0))();
+  IntColumn get endPages => integer().withDefault(const Constant(0))();
+  BoolColumn get completed => boolean().withDefault(const Constant(false))();
+
+  /// goal|manual — como a sessão terminou.
+  TextColumn get endedReason => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
