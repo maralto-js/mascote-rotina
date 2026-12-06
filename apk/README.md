@@ -1,7 +1,13 @@
 # APKs versionados
 
 Cada versão publicada fica aqui, com o nome `mascote-rotina-<versão>.apk`.
-O download direto é `https://raw.githubusercontent.com/maralto-js/mascote-rotina/master/apk/mascote-rotina-<versão>.apk`.
+
+O repositório é **privado**, então o download exige estar logado na conta do GitHub:
+
+- Pela release: <https://github.com/maralto-js/mascote-rotina/releases> (anexo de cada versão).
+- Pelo arquivo: abra o `.apk` nesta pasta no GitHub e clique em **Download**.
+
+Link `raw.githubusercontent.com` não serve aqui: ele ignora a sessão do navegador e responde 404 em repositório privado.
 
 | Versão | Arquivo | SHA-256 |
 |---|---|---|
