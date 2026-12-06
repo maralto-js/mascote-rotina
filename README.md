@@ -15,6 +15,8 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 
 Screenshots em [`screenshots/fase2/`](screenshots/fase2) e [`screenshots/fase3/`](screenshots/fase3).
 
+Cada versão publicada também fica commitada em [`apk/`](apk), com o SHA-256 no índice — dá para baixar direto do repositório sem passar pela release.
+
 ## Stack
 
 - Flutter 3.50.1 / Dart 3.14.0 (`package:material_ui/material_ui.dart`)

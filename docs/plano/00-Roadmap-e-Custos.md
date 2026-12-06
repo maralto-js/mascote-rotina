@@ -180,3 +180,24 @@ Uma fase só termina quando **todas** as condições valem:
 | Regras de instalação de APK mudarem em 2027 | registrar o app na conta limitada agora |
 | IA gratuita mudar de termos ou preço | IA é opcional; Camada 0 é o produto |
 | Bloqueio virar armadilha e ser desinstalado | "Encerrar sessão" sempre visível + passe de 5 minutos |
+
+---
+
+## 10. Polimento pendente (registrado na 0.3.0)
+
+Itens conscientemente deixados fora das fases e que entram no polimento, sem bloquear a próxima fase:
+
+| Item | Origem | Por que ficou fora | Onde entra |
+|---|---|---|---|
+| Adiar tarefa **com alarme** (o adiamento de data já existe) | Fase 1 | `flutter_local_notifications` não foi instalado; sem ele não há alarme confiável | polimento |
+| **Captura pela ação da notificação** ("Anotar" direto da gaveta) | Fase 1/3 | depende do mesmo pacote de notificações | polimento |
+| Atalhos de teclado `1`–`4` na triagem da revisão | Fase 3 | a triagem por toque cobre o caso; teclado é conveniência | polimento |
+| Widget de tela inicial (M5 opcional) | Fase 3 | dependência extra e licença a conferir; conveniência | polimento |
+
+Regra: nada desta lista vira bloqueio de release. Se um item for feito, sai daqui e entra no README da versão.
+
+## 11. Convenção de entrega
+
+- Toda versão publicada tem release no GitHub **e** o APK commitado em `apk/mascote-rotina-<versão>.apk`, com SHA-256 registrado em `apk/README.md`.
+- O APK é o mesmo arquivo assinado que vai para o celular; não há build separado.
+- Instalar por cima mantém os dados porque a keystore não muda desde a 0.1.0.
