@@ -193,6 +193,7 @@ Itens conscientemente deixados fora das fases e que entram no polimento, sem blo
 | **Captura pela ação da notificação** ("Anotar" direto da gaveta) | Fase 1/3 | depende do mesmo pacote de notificações | polimento |
 | Atalhos de teclado `1`–`4` na triagem da revisão | Fase 3 | a triagem por toque cobre o caso; teclado é conveniência | polimento |
 | Widget de tela inicial (M5 opcional) | Fase 3 | dependência extra e licença a conferir; conveniência | polimento |
+| Lembrete mensal de backup | Fase 6 | depende de notificações agendadas, ainda não instaladas | polimento |
 
 Regra: nada desta lista vira bloqueio de release. Se um item for feito, sai daqui e entra no README da versão.
 

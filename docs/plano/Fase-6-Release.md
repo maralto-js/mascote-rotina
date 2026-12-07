@@ -139,3 +139,37 @@ Checklist de assinatura:
 | Bateria piorar no uso real | medir 30 min antes e depois de cada otimização |
 | APK grande demais | `split-per-abi` + R8 |
 | "Funciona no emulador" | todo aceite é no G17 físico |
+
+---
+
+## 9. Status da fase
+
+### Entregue em 0.5.0 — backup
+
+| Item | Como ficou |
+|---|---|
+| Exportar | `VACUUM INTO` gera a cópia consistente; o seletor do sistema salva no Downloads ou no Drive. Nome `mascote-AAAA-MM-DD-HHMMSS.db`, nunca sobrescreve |
+| Importar | seletor do sistema, validação nativa e confirmação dupla (detalhes do arquivo + "substituir agora") |
+| Cópia de segurança | antes de trocar, o Dart faz `VACUUM INTO pre_import.db`; a UI ganha "Voltar ao banco anterior" |
+| Validação | cabeçalho SQLite, limite de 64 MB, `user_version` entre 1 e 4, `quick_check = ok` e presença das tabelas do app |
+| Falha | qualquer erro descarta o temporário e mantém o banco atual; nada é trocado sem validação |
+| Reinício | depois da troca o app fecha e abre sozinho para carregar o banco novo |
+| Escopo | só o banco (KB/MB); PDFs continuam no Drive/armazenamento |
+| Tela | "Ajustes" (engrenagem na home): backup, versão do app e do banco |
+
+Verificado no emulador (API 36):
+
+1. Exportar → arquivo de 112 KB no Downloads, `user_version=4`, `quick_check=ok`, tarefas presentes.
+2. Criar tarefa depois do backup e importar → app reinicia e a tarefa desaparece.
+3. "Voltar ao banco anterior" → app reinicia e a tarefa reaparece.
+4. Arquivo de texto com extensão `.db` → "Este arquivo não é um backup do Mascote." e banco intacto.
+5. Cópia com `user_version=99` → "Backup de uma versão incompatível do app." e banco intacto.
+6. `import_pending.db` nunca fica para trás em caso de erro.
+
+### Ainda nesta fase
+
+- Lembrete mensal de backup (depende de notificações agendadas, hoje no polimento).
+- Acessibilidade: TalkBack, fonte 200%, alvos de 48 dp, contraste.
+- Tema/tipografia: números tabulares, revisão de `sp`.
+- Performance: medir abertura, rolagem e leitor no aparelho real.
+- Release v1.0: `split-per-abi`, guardar `mapping.txt`, checklist de assinatura.

@@ -9,6 +9,7 @@ import '../library/reading_home_card.dart';
 import '../mascot/capi_portrait.dart';
 import '../plan/plan_home_cards.dart';
 import '../plan/quick_capture_sheet.dart';
+import '../settings/settings_page.dart';
 import 'task_editor_sheet.dart';
 import 'task_format.dart';
 import 'task_tile.dart';
@@ -65,7 +66,11 @@ class _TasksPageState extends State<TasksPage> {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 170),
                     children: [
-                      _Header(now: now, onCreate: _openEditor),
+                      _Header(
+                        now: now,
+                        onCreate: _openEditor,
+                        onSettings: _openSettings,
+                      ),
                       const SizedBox(height: 20),
                       _TodayCard(stats: stats, showMascot: tasks.isNotEmpty),
                       WeeklyFocusCard(database: widget.database),
@@ -102,6 +107,14 @@ class _TasksPageState extends State<TasksPage> {
           label: const Text('Anotar'),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      ),
+    );
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsPage(database: widget.database),
       ),
     );
   }
@@ -277,10 +290,15 @@ class _TasksPageState extends State<TasksPage> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.now, required this.onCreate});
+  const _Header({
+    required this.now,
+    required this.onCreate,
+    required this.onSettings,
+  });
 
   final DateTime now;
   final VoidCallback onCreate;
+  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -310,6 +328,12 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        IconButton(
+          onPressed: onSettings,
+          icon: const Icon(Icons.settings_outlined),
+          tooltip: 'Ajustes e backup',
+          color: t.inkSoft,
         ),
         IconButton(
           onPressed: onCreate,

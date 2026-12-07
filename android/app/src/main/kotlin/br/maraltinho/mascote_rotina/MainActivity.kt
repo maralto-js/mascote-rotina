@@ -12,6 +12,7 @@ import android.os.Process
 import android.os.StatFs
 import android.provider.Settings
 import android.view.WindowManager
+import br.maraltinho.mascote_rotina.backup.BackupBridge
 import br.maraltinho.mascote_rotina.focus.FocusBlockerService
 import br.maraltinho.mascote_rotina.focus.FocusState
 import io.flutter.embedding.android.FlutterActivity
@@ -22,6 +23,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
 
     private var pendingNotificationResult: MethodChannel.Result? = null
+    private lateinit var backup: BackupBridge
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -53,6 +55,14 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        backup = BackupBridge(this)
+        backup.attach(
+            MethodChannel(
+                flutterEngine.dartExecutor.binaryMessenger,
+                BackupBridge.CHANNEL,
+            ),
+        )
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -142,6 +152,20 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (::backup.isInitialized) backup.cancelPending()
+        super.onDestroy()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (::backup.isInitialized &&
+            backup.onActivityResult(requestCode, resultCode, data)
+        ) {
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     // ---------------------------------------------------------------- foco

@@ -11,10 +11,11 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 | `0.1.0+5` | 0 e 1 | tarefas, tema claro/escuro, Capi em perfil e Capi vivo |
 | `0.2.1+7` | 2 | biblioteca, importação por PDF, leitor, meta diária, mapa de páginas |
 | `0.3.0+8` | 3 | projetos, caixa de entrada, revisão semanal, prioridades e projeto parado |
-| **`0.4.0+9`** | **4** | **modo foco: bloqueio de apps até a meta do dia, passe de 5 min e histórico de sessões** |
-| próximo | 5 | a definir no roadmap |
+| `0.4.0+9` | 4 | modo foco: bloqueio de apps até a meta do dia, passe de 5 min e histórico de sessões |
+| **`0.5.0+10`** | **6 (parcial)** | **ajustes + backup do banco: exportar, importar com validação e voltar ao banco anterior** |
+| próximo | 6 | acessibilidade, tema, performance e release v1.0 |
 
-Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3) e [`screenshots/fase4/`](screenshots/fase4).
+Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4) e [`screenshots/fase6/`](screenshots/fase6).
 
 Cada versão publicada também fica commitada em [`apk/`](apk), com o SHA-256 no índice — dá para baixar direto do repositório sem passar pela release.
 
@@ -26,6 +27,7 @@ Cada versão publicada também fica commitada em [`apk/`](apk), com o SHA-256 no
 - file_picker 13.4.1 (SAF), crypto 3.0.8 (SHA-256), path 1.9.1
 - `compileSdk 36`, AGP 9.3.1, Gradle 9.5.0
 - Modo foco: serviço nativo Kotlin (`FocusBlockerService`, foreground `specialUse`), `UsageStatsManager` + `LockOverlayActivity`, ponte `mascote/focus`
+- Backup: `VACUUM INTO` no Dart + `BackupBridge` (SAF, validação e troca do banco) na aba Ajustes
 - Sem notificações agendadas ainda: o adiamento com alarme e a captura pela notificação ficam para o polimento (o foco usa notificação própria do serviço)
 
 ## Como rodar
