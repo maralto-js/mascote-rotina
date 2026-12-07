@@ -463,7 +463,9 @@ class _TodayCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           headline,
-                          style: type.headlineMedium?.copyWith(color: t.ink),
+                          style: tabular(
+                            type.headlineMedium?.copyWith(color: t.ink),
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -475,7 +477,13 @@ class _TodayCard extends StatelessWidget {
                   ),
                   if (showMascot) ...[
                     const SizedBox(width: 12),
-                    const CapiPortrait(size: 92),
+                    CapiPortrait(
+                      size: 92,
+                      label: empty
+                          ? 'Capi, seu dia está livre'
+                          : 'Capi, ${stats.doneToday} de '
+                                '${stats.totalToday} concluídas hoje',
+                    ),
                   ],
                 ],
               ),

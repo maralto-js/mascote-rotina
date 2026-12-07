@@ -369,7 +369,9 @@ class _GoalCard extends StatelessWidget {
                             done
                                 ? 'Meta batida. Capi aprova.'
                                 : '$pages de $goal páginas',
-                            style: type.titleLarge?.copyWith(color: t.ink),
+                            style: tabular(
+                              type.titleLarge?.copyWith(color: t.ink),
+                            ),
                           ),
                           const SizedBox(height: 10),
                           ClipRRect(

@@ -48,6 +48,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
             ),
             actions: [
               PopupMenuButton<String>(
+                tooltip: 'Mais opções do livro',
                 onSelected: (value) => _onMenu(value, book),
                 itemBuilder: (context) => [
                   const PopupMenuItem(
@@ -767,11 +768,12 @@ class _ChaptersSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                'CAPÍTULOS',
-                style: context.type.labelSmall?.copyWith(letterSpacing: 1.2),
+              Expanded(
+                child: Text(
+                  'CAPÍTULOS',
+                  style: context.type.labelSmall?.copyWith(letterSpacing: 1.2),
+                ),
               ),
-              const Spacer(),
               TextButton.icon(
                 onPressed: onAdd,
                 icon: const Icon(Icons.add_rounded, size: 18),

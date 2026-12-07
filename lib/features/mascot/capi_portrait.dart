@@ -18,11 +18,15 @@ class CapiPortrait extends StatefulWidget {
     this.size = 96,
     this.animated = true,
     this.interactive = true,
+    this.label,
   });
 
   final double size;
   final bool animated;
   final bool interactive;
+
+  /// Estado lido pelo TalkBack; sem ele, o Capi se apresenta.
+  final String? label;
 
   @override
   State<CapiPortrait> createState() => _CapiPortraitState();
@@ -251,11 +255,15 @@ class _CapiPortraitState extends State<CapiPortrait>
       );
     }
 
+    final label =
+        widget.label ??
+        (widget.interactive && motion
+            ? 'Capi, a capivara. Toque para interagir.'
+            : 'Capi, a capivara');
+
     return Semantics(
       image: true,
-      label: widget.interactive && motion
-          ? 'Capi, a capivara. Toque para interagir.'
-          : 'Capi, a capivara',
+      label: label,
       child: RepaintBoundary(child: medallion),
     );
   }

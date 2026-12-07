@@ -361,33 +361,48 @@ class _StaleProjectCardState extends State<StaleProjectCard> {
             const SizedBox(height: 6),
             Row(
               children: [
-                TextButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _act(
-                          () => _dao.snoozeStaleProject(project.id),
-                          '“${project.name}” segue ativo por mais 7 dias.',
+                Expanded(
+                  child: Wrap(
+                    spacing: 4,
+                    children: [
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _act(
+                                () => _dao.snoozeStaleProject(project.id),
+                                '“${project.name}” segue ativo por mais 7 dias.',
+                              ),
+                        child: const Text('Continuar'),
+                      ),
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _act(
+                                () => _dao.setProjectStatus(
+                                  project.id,
+                                  'paused',
+                                ),
+                                '“${project.name}” pausado.',
+                              ),
+                        child: const Text('Pausar'),
+                      ),
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _act(
+                                () => _dao.setProjectStatus(
+                                  project.id,
+                                  'archived',
+                                ),
+                                '“${project.name}” arquivado.',
+                              ),
+                        child: Text(
+                          'Arquivar',
+                          style: TextStyle(color: t.inkSoft),
                         ),
-                  child: const Text('Continuar'),
-                ),
-                TextButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _act(
-                          () => _dao.setProjectStatus(project.id, 'paused'),
-                          '“${project.name}” pausado.',
-                        ),
-                  child: const Text('Pausar'),
-                ),
-                const Spacer(),
-                TextButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _act(
-                          () => _dao.setProjectStatus(project.id, 'archived'),
-                          '“${project.name}” arquivado.',
-                        ),
-                  child: Text('Arquivar', style: TextStyle(color: t.inkSoft)),
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).push(

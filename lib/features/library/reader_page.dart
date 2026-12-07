@@ -714,6 +714,7 @@ class _TopBar extends StatelessWidget {
                       child: Text('$currentPage / $pageCount'),
                     ),
                     PopupMenuButton<String>(
+                      tooltip: 'Mais opções de leitura',
                       icon: Icon(Icons.more_vert_rounded, color: t.readerFg),
                       onSelected: onMenu,
                       itemBuilder: (context) => const [
@@ -871,13 +872,17 @@ class _BottomBar extends StatelessWidget {
                       ),
                       Row(
                         children: [
-                          Text(
-                            'página $currentPage de $pageCount',
-                            style: context.type.bodySmall?.copyWith(
-                              color: t.readerFg,
+                          Expanded(
+                            child: Text(
+                              'página $currentPage de $pageCount',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.type.bodySmall?.copyWith(
+                                color: t.readerFg,
+                              ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           _DwellRing(progress: dwell),
                           const SizedBox(width: 6),
                           StreamBuilder<int>(

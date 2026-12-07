@@ -136,8 +136,9 @@ class _CheckCircle extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          // 48 dp é o mínimo confortável para o toque.
+          width: 48,
+          height: 48,
           child: Center(
             child: AnimatedContainer(
               duration: duration,

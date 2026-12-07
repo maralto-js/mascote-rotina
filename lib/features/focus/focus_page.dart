@@ -391,8 +391,10 @@ class _SetupCard extends StatelessWidget {
               ),
               Text(
                 '$done / $goal',
-                style: type.labelLarge?.copyWith(
-                  color: met ? t.accent : t.inkSoft,
+                style: tabular(
+                  type.labelLarge?.copyWith(
+                    color: met ? t.accent : t.inkSoft,
+                  ),
                 ),
               ),
             ],

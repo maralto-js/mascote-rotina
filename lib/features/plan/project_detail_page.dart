@@ -82,6 +82,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                     tooltip: 'Editar projeto',
                   ),
                   PopupMenuButton<String>(
+                    tooltip: 'Mais opções do projeto',
                     onSelected: (value) => _onMenu(value, project),
                     itemBuilder: (context) => _menuItems(project),
                   ),
@@ -471,8 +472,12 @@ class _NextActionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              PlanLabel('Próxima ação', color: hasNext ? t.accent : t.amber),
-              const Spacer(),
+              Expanded(
+                child: PlanLabel(
+                  'Próxima ação',
+                  color: hasNext ? t.accent : t.amber,
+                ),
+              ),
               if (editable && hasNext)
                 TextButton(onPressed: onChoose, child: const Text('Trocar')),
             ],

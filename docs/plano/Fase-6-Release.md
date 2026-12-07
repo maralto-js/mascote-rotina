@@ -166,10 +166,30 @@ Verificado no emulador (API 36):
 5. Cópia com `user_version=99` → "Backup de uma versão incompatível do app." e banco intacto.
 6. `import_pending.db` nunca fica para trás em caso de erro.
 
+### Entregue em 0.6.0 — notificações
+
+| Item | Como ficou |
+|---|---|
+| Lembrete de tarefa | `flutter_local_notifications` 23 + `timezone`; data/hora local convertida para UTC e agendada com `AndroidScheduleMode.inexactAllowWhileIdle` (sem `SCHEDULE_EXACT_ALARM`) |
+| Ações | "Anotar" abre a captura, "Adiar 10 min" reagenda a tarefa e o alarme, toque abre o editor |
+| Reancoragem | `syncTasks` a cada abertura reagenda os lembretes futuros e cancela os órfãos (concluída, excluída, sem data) |
+| Backup mensal | dia 1 de cada mês, 10h, ids 9001–9006; a ação abre Ajustes |
+| Permissão | pedida depois do primeiro frame; card "Lembretes" em Ajustes mostra o estado e explica como liberar |
+| Release | `compileSdk 37` (exigido pelo plugin) e `res/raw/keep.xml` para o ícone não ser removido pelo *resource shrinking* |
+
+Verificado no emulador: notificação dispara com o app fechado, adiar soma 10 min e cria alarme novo, "Anotar" abre a captura, 5 lembretes de backup agendados (jan–mai/2027, 10:00), diálogo de permissão e card em Ajustes.
+
+### Entregue em 0.7.0 — acessibilidade
+
+| Item | Como ficou |
+|---|---|
+| Contraste | tokens do tema claro corrigidos (`amber` `#8A5720`, `done` `#6F5E4F`); pior caso 4,82:1 sobre `surfaceAlt` (antes 3,13:1) |
+| Alvo de toque | toggle de tarefa 44 → 48 dp; botões e itens de lista já passavam de 48 |
+| TalkBack | `Semantics` no Capi com o estado do dia (`Capi, 2 de 5 concluídas hoje`), toggles com "Concluir/Reabrir", tooltips nos três menus de contexto |
+| Fonte 200% | home, editor, projetos, biblioteca, foco, detalhes do livro, leitor e revisão conferidos sem corte; cabeçalhos que não cabiam em linha agora empilham (`MAPA DO LIVRO`, `CAPÍTULOS`) e os três números da revisão viram uma linha por número |
+| Movimento | opção do app já desliga controllers; `prefers-reduced-motion` do sistema respeitado |
+
 ### Ainda nesta fase
 
-- Lembrete mensal de backup (depende de notificações agendadas, hoje no polimento).
-- Acessibilidade: TalkBack, fonte 200%, alvos de 48 dp, contraste.
-- Tema/tipografia: números tabulares, revisão de `sp`.
-- Performance: medir abertura, rolagem e leitor no aparelho real.
+- Tema/tipografia: revisão de `sp` e medição de performance (abertura, rolagem e leitor).
 - Release v1.0: `split-per-abi`, guardar `mapping.txt`, checklist de assinatura.

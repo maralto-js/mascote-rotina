@@ -57,8 +57,8 @@ class PageMapGrid extends StatelessWidget {
                       color: current
                           ? t.amber
                           : read
-                              ? t.accent
-                              : t.line,
+                          ? t.accent
+                          : t.line,
                       width: current ? 2 : 1,
                     ),
                   ),
@@ -89,8 +89,9 @@ class PageMapCard extends StatelessWidget {
     final t = context.tokens;
     final type = context.type;
     final distinct = readPages.length;
-    final progress =
-        book.pageCount <= 0 ? 0.0 : (distinct / book.pageCount).clamp(0.0, 1.0);
+    final progress = book.pageCount <= 0
+        ? 0.0
+        : (distinct / book.pageCount).clamp(0.0, 1.0);
     final percent = (progress * 100).round();
 
     return Container(
@@ -103,17 +104,38 @@ class PageMapCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text('MAPA DO LIVRO',
-                  style: type.labelSmall?.copyWith(letterSpacing: 1.2)),
-              const Spacer(),
-              Text(
-                '$distinct de ${book.pageCount} páginas · $percent%',
-                style: type.bodySmall?.copyWith(color: t.inkSoft),
-              ),
-            ],
-          ),
+          // Em fonte grande (200%) o rótulo e a contagem não cabem lado a lado.
+          if (MediaQuery.textScalerOf(context).scale(12) > 18)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'MAPA DO LIVRO',
+                  style: type.labelSmall?.copyWith(letterSpacing: 1.2),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$distinct de ${book.pageCount} páginas · $percent%',
+                  style: type.bodySmall?.copyWith(color: t.inkSoft),
+                ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'MAPA DO LIVRO',
+                    style: type.labelSmall?.copyWith(letterSpacing: 1.2),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$distinct de ${book.pageCount} páginas · $percent%',
+                  style: type.bodySmall?.copyWith(color: t.inkSoft),
+                ),
+              ],
+            ),
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(99),
@@ -177,14 +199,18 @@ class PageMapCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text('Mapa de ${book.title}',
-                      style: sheetContext.type.headlineSmall
-                          ?.copyWith(color: t.ink)),
+                  Text(
+                    'Mapa de ${book.title}',
+                    style: sheetContext.type.headlineSmall?.copyWith(
+                      color: t.ink,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     'Toque numa página para abrir o leitor nela.',
-                    style: sheetContext.type.bodySmall
-                        ?.copyWith(color: t.inkSoft),
+                    style: sheetContext.type.bodySmall?.copyWith(
+                      color: t.inkSoft,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Expanded(

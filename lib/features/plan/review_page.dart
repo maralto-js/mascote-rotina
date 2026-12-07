@@ -493,32 +493,10 @@ class _CloseStep extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         PlanCard(
-          child: Row(
-            children: [
-              Expanded(
-                child: _Stat(
-                  value: '${data?.tasksDone ?? 0}',
-                  label: 'tarefas\nconcluídas',
-                  color: t.accent,
-                ),
-              ),
-              _Divider(),
-              Expanded(
-                child: _Stat(
-                  value: '${data?.tasksOpen ?? 0}',
-                  label: 'tarefas\nabertas',
-                  color: t.ink,
-                ),
-              ),
-              _Divider(),
-              Expanded(
-                child: _Stat(
-                  value: '${data?.pagesRead ?? 0}',
-                  label: 'páginas\nlidas',
-                  color: t.amber,
-                ),
-              ),
-            ],
+          child: _WeekStats(
+            done: '${data?.tasksDone ?? 0}',
+            open: '${data?.tasksOpen ?? 0}',
+            pages: '${data?.pagesRead ?? 0}',
           ),
         ),
         const SizedBox(height: 22),
@@ -556,6 +534,78 @@ class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(width: 1, height: 44, color: context.tokens.line);
+  }
+}
+
+/// Os três números da semana. Em fonte grande (200%) três colunas não cabem,
+/// então cada número ganha a própria linha.
+class _WeekStats extends StatelessWidget {
+  const _WeekStats({
+    required this.done,
+    required this.open,
+    required this.pages,
+  });
+
+  final String done;
+  final String open;
+  final String pages;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final stats = [
+      (done, 'tarefas\nconcluídas', t.accent),
+      (open, 'tarefas\nabertas', t.ink),
+      (pages, 'páginas\nlidas', t.amber),
+    ];
+
+    final large = MediaQuery.textScalerOf(context).scale(14) > 20;
+    if (!large) {
+      return Row(
+        children: [
+          for (var index = 0; index < stats.length; index++) ...[
+            if (index > 0) _Divider(),
+            Expanded(
+              child: _Stat(
+                value: stats[index].$1,
+                label: stats[index].$2,
+                color: stats[index].$3,
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        for (var index = 0; index < stats.length; index++) ...[
+          if (index > 0) const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 64,
+                child: Text(
+                  stats[index].$1,
+                  style: context.type.headlineMedium?.copyWith(
+                    color: stats[index].$3,
+                    fontVariations: const [FontVariation('wght', 700)],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  stats[index].$2.replaceAll('\n', ' '),
+                  style: context.type.bodySmall?.copyWith(color: t.inkSoft),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
   }
 }
 
@@ -1106,32 +1156,10 @@ class _DoneStep extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         PlanCard(
-          child: Row(
-            children: [
-              Expanded(
-                child: _Stat(
-                  value: '${review.tasksDoneSnapshot}',
-                  label: 'tarefas\nconcluídas',
-                  color: t.accent,
-                ),
-              ),
-              _Divider(),
-              Expanded(
-                child: _Stat(
-                  value: '${review.tasksOpenSnapshot}',
-                  label: 'tarefas\nabertas',
-                  color: t.ink,
-                ),
-              ),
-              _Divider(),
-              Expanded(
-                child: _Stat(
-                  value: '${review.pagesReadSnapshot}',
-                  label: 'páginas\nlidas',
-                  color: t.amber,
-                ),
-              ),
-            ],
+          child: _WeekStats(
+            done: '${review.tasksDoneSnapshot}',
+            open: '${review.tasksOpenSnapshot}',
+            pages: '${review.pagesReadSnapshot}',
           ),
         ),
         if (review.focusMinutesSnapshot > 0) ...[

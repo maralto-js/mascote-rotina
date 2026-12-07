@@ -45,9 +45,9 @@ class AppColors extends ThemeExtension<AppColors> {
     line: Color(0xFFE7DCCB),
     accent: Color(0xFF2F6F6A),
     accentSoft: Color(0xFFDDEBE7),
-    amber: Color(0xFFB8752F),
+    amber: Color(0xFF8A5720),
     danger: Color(0xFFA6462F),
-    done: Color(0xFF7C6A5A),
+    done: Color(0xFF6F5E4F),
     onAccent: Color(0xFFFFFFFF),
     readerBg: Color(0xFF1C1512),
     readerFg: Color(0xFFF4EBE1),
@@ -132,6 +132,10 @@ extension AppTokens on BuildContext {
   AppColors get tokens => Theme.of(this).extension<AppColors>()!;
   TextTheme get type => Theme.of(this).textTheme;
 }
+
+/// Números tabulares: contadores como `14 / 20` não "pulam" ao atualizar.
+TextStyle? tabular(TextStyle? style) =>
+    style?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
 abstract final class AppTheme {
   static const _sansFamily = 'PublicSans';

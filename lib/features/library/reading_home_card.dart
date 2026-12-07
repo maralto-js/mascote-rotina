@@ -152,18 +152,23 @@ class ReadingHomeCard extends StatelessWidget {
                                     color: done ? t.accent : t.amber,
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    done
-                                        ? 'Meta de hoje batida'
-                                        : 'Meta de hoje',
-                                    style: type.labelLarge
-                                        ?.copyWith(color: t.ink),
+                                  Expanded(
+                                    child: Text(
+                                      done
+                                          ? 'Meta de hoje batida'
+                                          : 'Meta de hoje',
+                                      style: type.labelLarge
+                                          ?.copyWith(color: t.ink),
+                                    ),
                                   ),
-                                  const Spacer(),
+                                  const SizedBox(width: 8),
                                   Text(
                                     '$pages / $goal páginas',
-                                    style: type.bodySmall
-                                        ?.copyWith(color: t.inkSoft),
+                                    textAlign: TextAlign.end,
+                                    style: tabular(
+                                      type.bodySmall
+                                          ?.copyWith(color: t.inkSoft),
+                                    ),
                                   ),
                                 ],
                               ),
