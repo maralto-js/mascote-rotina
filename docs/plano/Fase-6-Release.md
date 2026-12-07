@@ -112,20 +112,20 @@ Checklist de assinatura:
 
 ## 7. Checklist final
 
-| # | Item | Critério |
-|---|---|---|
-| 1 | Backup exporta e importa | banco restaurado em aparelho limpo |
-| 2 | TalkBack | todas as telas percorríveis |
-| 3 | Fonte 200% | nada cortado, nada sobreposto |
-| 4 | Tema escuro | contraste aprovado no scanner |
-| 5 | Abertura fria | < 2 s |
-| 6 | Modo avião | tudo funciona, exceto IA |
-| 7 | Reiniciar o celular | lembretes continuam |
-| 8 | 14 dias de uso | nenhuma notificação desativada por você |
-| 9 | APK atualizado por cima | dados preservados |
-| 10 | `flutter analyze` | zero erro, zero warning relevante |
-| 11 | Testes | suíte inteira verde |
-| 12 | Registro no Developer Console | pacote + SHA-256 registrados |
+| # | Item | Critério | Status |
+|---|---|---|---|
+| 1 | Backup exporta e importa | banco restaurado em aparelho limpo | feito (0.5.0) |
+| 2 | TalkBack | todas as telas percorríveis | rótulos no código; falta a varredura no aparelho |
+| 3 | Fonte 200% | nada cortado, nada sobreposto | feito (0.7.0) |
+| 4 | Tema escuro | contraste aprovado no scanner | contraste calculado (≥ 4,5:1); scanner falta |
+| 5 | Abertura fria | < 2 s | 1,11 s no emulador |
+| 6 | Modo avião | tudo funciona, exceto IA | por construção: o app não usa rede |
+| 7 | Reiniciar o celular | lembretes continuam | feito: alarme e backups sobreviveram ao `adb reboot` |
+| 8 | 14 dias de uso | nenhuma notificação desativada por você | começa agora |
+| 9 | APK atualizado por cima | dados preservados | feito: tarefa sobreviveu ao `adb install -r` |
+| 10 | `flutter analyze` | zero erro, zero warning relevante | limpo |
+| 11 | Testes | suíte inteira verde | 39/39 |
+| 12 | Registro no Developer Console | pacote + SHA-256 registrados | pendente |
 
 ---
 
@@ -204,6 +204,16 @@ Verificado no emulador: notificação dispara com o app fechado, adiar soma 10 m
 
 Medido com um `FrameTiming` temporário em build profile (removido antes do commit), 3 s por janela: p50/p90 de `totalSpan`, `buildDuration` e `rasterDuration`. A meta de bateria em 30 min de leitura e a rolagem em 60 fps só podem ser conferidas no aparelho real, no uso de 14 dias.
 
-### Ainda nesta fase
+### Entregue em 1.0.0 — release
 
-- Release v1.0: `split-per-abi`, guardar `mapping.txt`, checklist de assinatura.
+| Item | Como ficou |
+|---|---|
+| Build | `flutter build apk --release --split-per-abi`: `armeabi-v7a` 26,0 MB · `arm64-v8a` 30,2 MB · `x86_64` 31,8 MB (o "gordo" era 86,7 MB) |
+| APK publicado | `apk/mascote-rotina-1.0.0.apk` (arm64-v8a), SHA-256 `0bb754f611ae74003282c8ffdd5425a93e404301c4557de8154d8b589b7098cb` |
+| Assinatura | `apksigner verify` ok nos dois APKs testados; certificado `CN=Mascote Rotina`, SHA-256 `fa29c839…c270c`, a mesma desde a 0.1.0 |
+| `mapping.txt` | 6,7 MB do R8 copiado para junto da keystore, fora do git (`~/keys/mapping-1.0.0.txt`) |
+| Instalação limpa | desinstalar e instalar o APK x86_64 no emulador → abre na home vazia, sem erro |
+| Atualização | `adb install -r` por cima manteve a tarefa criada antes; versão exibida em Ajustes: 1.0.0 |
+| Colisão de debug | APK de release não instala sobre build debug (assinaturas diferentes) — esperado; desinstalar antes |
+
+Ainda falta, e só o aparelho real responde: varredura do TalkBack e do Accessibility Scanner, 30 min de leitura medindo bateria, rolagem a 60 fps e os 14 dias de uso sem desativar notificação. O cadastro no Developer Console também fica pendente (é grátis, mas exige a conta).

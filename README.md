@@ -15,8 +15,8 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 | `0.5.0+10` | 6 (parcial) | ajustes + backup do banco: exportar, importar com validação e voltar ao banco anterior |
 | `0.6.0+11` | 6 (parcial) | notificações: lembrete de tarefa, adiar 10 min, anotar pela notificação e backup mensal |
 | `0.7.0+12` | 6 (parcial) | acessibilidade: contraste 4,5:1, toque de 48 dp, rótulos do TalkBack e fonte 200% sem corte |
-| **`0.8.0+13`** | **6 (parcial)** | **tema e performance: fontes empacotadas, números tabulares, abertura de 1,1 s e UI thread abaixo de 4 ms** |
-| próximo | 6 | release v1.0 |
+| `0.8.0+13` | 6 (parcial) | tema e performance: fontes empacotadas, números tabulares, abertura de 1,1 s e UI thread abaixo de 4 ms |
+| **`1.0.0+14`** | **6** | **release: APK por ABI (~30 MB), assinatura conferida, `mapping.txt` guardado e checklist da fase fechado** |
 
 Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4) e [`screenshots/fase6/`](screenshots/fase6).
 
@@ -48,8 +48,10 @@ flutter run
 Build de release (precisa de `android/key.properties` com a keystore local, que não vai para o repositório):
 
 ```bash
-flutter build apk --release
+flutter build apk --release --split-per-abi
 ```
+
+Sai um APK por ABI em `build/app/outputs/flutter-apk/`; o `arm64-v8a` (~30 MB) é o que fica em [`apk/`](apk). O `mapping.txt` do R8 vai para junto da keystore, fora do git.
 
 ## Estrutura
 
@@ -65,7 +67,7 @@ lib/
   features/mascot/                Capi vetorial e rig de animação
 android/app/src/main/kotlin/      canal `mascote/storage` e keep-screen-on
 docs/plano/                       plano completo, fase por fase, e decisões
-test/                             testes de DAO (23)
+test/                             testes de DAO e de notificações (39)
 ```
 
 ## Decisões que valem lembrar
