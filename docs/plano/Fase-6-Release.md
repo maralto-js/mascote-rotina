@@ -189,7 +189,21 @@ Verificado no emulador: notificação dispara com o app fechado, adiar soma 10 m
 | Fonte 200% | home, editor, projetos, biblioteca, foco, detalhes do livro, leitor e revisão conferidos sem corte; cabeçalhos que não cabiam em linha agora empilham (`MAPA DO LIVRO`, `CAPÍTULOS`) e os três números da revisão viram uma linha por número |
 | Movimento | opção do app já desliga controllers; `prefers-reduced-motion` do sistema respeitado |
 
+### Entregue em 0.8.0 — tema e performance
+
+| Item | Como ficou |
+|---|---|
+| Fontes | Public Sans (texto) e Fraunces (títulos) empacotadas no APK, sem download em runtime |
+| Tokens | toda cor vem de `AppColors`; claro e escuro usam os mesmos nomes, sem literal nas telas |
+| Números | `tabular()` nos contadores (hoje, meta, foco, revisão) para não "pular" ao atualizar |
+| Tamanhos | `fontSize` só no `TextTheme` (as exceções são os selos de 9–10 sp dentro da capa, proporcionais ao PDF, e o emoji do humor) |
+| Abertura fria | **1,11 s** (mediana de 3, release, emulador API 36) — meta < 2 s |
+| Quadros | UI thread `p90` entre **1,2 e 3,4 ms** na home, biblioteca e leitor — bem abaixo dos 16,7 ms |
+| Raster | `p90` de 27–54 ms **no emulador**, que usa SwiftShader (GPU por software); não representa aparelho real |
+| APK | 86,7 MB no formato "gordo" (3 ABIs); `--split-per-abi` no release 1.0 deixa ~29 MB por ABI |
+
+Medido com um `FrameTiming` temporário em build profile (removido antes do commit), 3 s por janela: p50/p90 de `totalSpan`, `buildDuration` e `rasterDuration`. A meta de bateria em 30 min de leitura e a rolagem em 60 fps só podem ser conferidas no aparelho real, no uso de 14 dias.
+
 ### Ainda nesta fase
 
-- Tema/tipografia: revisão de `sp` e medição de performance (abertura, rolagem e leitor).
 - Release v1.0: `split-per-abi`, guardar `mapping.txt`, checklist de assinatura.

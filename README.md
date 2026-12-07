@@ -14,8 +14,9 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 | `0.4.0+9` | 4 | modo foco: bloqueio de apps até a meta do dia, passe de 5 min e histórico de sessões |
 | `0.5.0+10` | 6 (parcial) | ajustes + backup do banco: exportar, importar com validação e voltar ao banco anterior |
 | `0.6.0+11` | 6 (parcial) | notificações: lembrete de tarefa, adiar 10 min, anotar pela notificação e backup mensal |
-| **`0.7.0+12`** | **6 (parcial)** | **acessibilidade: contraste 4,5:1, toque de 48 dp, rótulos do TalkBack e fonte 200% sem corte** |
-| próximo | 6 | tema, performance e release v1.0 |
+| `0.7.0+12` | 6 (parcial) | acessibilidade: contraste 4,5:1, toque de 48 dp, rótulos do TalkBack e fonte 200% sem corte |
+| **`0.8.0+13`** | **6 (parcial)** | **tema e performance: fontes empacotadas, números tabulares, abertura de 1,1 s e UI thread abaixo de 4 ms** |
+| próximo | 6 | release v1.0 |
 
 Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4) e [`screenshots/fase6/`](screenshots/fase6).
 
