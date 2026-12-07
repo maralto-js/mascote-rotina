@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/db/task_dao.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 import 'task_format.dart';
 
@@ -149,10 +152,11 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
           repeatDays: days,
           projectId: widget.projectId,
         );
+        unawaited(NotificationService.instance.scheduleTaskReminder(created));
         if (!mounted) return;
         Navigator.of(context).pop(created);
       } else {
-        await widget.dao.updateTask(
+        final updated = await widget.dao.updateTask(
           widget.task!.id,
           title: title,
           notes: _notes.text,
@@ -160,8 +164,14 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
           repeatKind: _repeatKind,
           repeatDays: days,
         );
+        // Data nova (ou removida) significa lembrete novo (ou cancelado).
+        unawaited(
+          updated == null
+              ? NotificationService.instance.cancelTaskReminder(widget.task!.id)
+              : NotificationService.instance.scheduleTaskReminder(updated),
+        );
         if (!mounted) return;
-        Navigator.of(context).pop(widget.task);
+        Navigator.of(context).pop(updated ?? widget.task);
       }
     } catch (_) {
       if (!mounted) return;

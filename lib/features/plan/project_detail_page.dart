@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/db/plan_dao.dart';
 import '../../core/db/task_dao.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../mascot/capi_portrait.dart';
 import '../tasks/task_editor_sheet.dart';
@@ -99,6 +102,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                         : () {
                             HapticFeedback.lightImpact();
                             _taskDao.setCompleted(next.id, true);
+                            _syncNotifications();
                           },
                   ),
                   const SizedBox(height: 24),
@@ -137,6 +141,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                         onToggle: () {
                           HapticFeedback.lightImpact();
                           _taskDao.setCompleted(task.id, true);
+                          _syncNotifications();
                         },
                         onDelete: () => _deleteTask(task),
                       ),
@@ -324,7 +329,13 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
     );
     if (confirmed != true) return false;
     await _taskDao.deleteTask(task.id);
+    _syncNotifications();
     return true;
+  }
+
+  /// Reancora os lembretes depois de concluir ou excluir.
+  void _syncNotifications() {
+    unawaited(NotificationService.instance.syncTasks(_taskDao));
   }
 }
 

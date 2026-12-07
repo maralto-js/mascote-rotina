@@ -14,7 +14,9 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "br.maraltinho.mascote_rotina"
-    compileSdk = flutter.compileSdkVersion
+    // 37 (Android 17) é exigido pelo flutter_local_notifications 23 e pelo
+    // androidx.core 1.19; o targetSdk continua o do Flutter (36).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

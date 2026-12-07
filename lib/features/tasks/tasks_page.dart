@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/db/task_dao.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../focus/focus_home_card.dart';
 import '../library/reading_home_card.dart';
@@ -250,6 +253,7 @@ class _TasksPageState extends State<TasksPage> {
           onToggle: () {
             HapticFeedback.lightImpact();
             _dao.setCompleted(task.id, task.completedAt == null);
+            _syncNotifications();
           },
         ),
       ),
@@ -283,10 +287,16 @@ class _TasksPageState extends State<TasksPage> {
     if (confirmed != true) return false;
     // Exclui aqui e devolve false: o stream remove o cartão sozinho.
     await _dao.deleteTask(task.id);
+    _syncNotifications();
     return false;
   }
 
   void _openEditor() => showTaskEditor(context, dao: _dao);
+
+  /// Reancora os lembretes depois de concluir, excluir ou editar.
+  void _syncNotifications() {
+    unawaited(NotificationService.instance.syncTasks(_dao));
+  }
 }
 
 class _Header extends StatelessWidget {

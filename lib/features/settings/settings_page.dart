@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/backup/backup_service.dart';
 import '../../core/db/app_database.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Ajustes do app, com o backup do banco em primeiro lugar.
@@ -18,6 +19,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   BackupInfo _info = BackupInfo.empty;
+  bool _notifications = false;
   bool _loading = true;
   bool _busy = false;
 
@@ -29,11 +31,25 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _load() async {
     final info = await BackupService.info();
+    final notifications = await NotificationService.instance.areEnabled();
     if (!mounted) return;
     setState(() {
       _info = info;
+      _notifications = notifications;
       _loading = false;
     });
+  }
+
+  Future<void> _allowNotifications() async {
+    final granted = await NotificationService.instance.ensurePermission();
+    if (!mounted) return;
+    setState(() => _notifications = granted);
+    _snack(
+      granted
+          ? 'Pronto: os lembretes podem aparecer.'
+          : 'Sem permissão, os lembretes não aparecem. Dá para liberar nos '
+                'ajustes do Android.',
+    );
   }
 
   Future<void> _export() async {
@@ -287,6 +303,54 @@ class _SettingsPageState extends State<SettingsPage> {
                         'o anterior. Dá para salvar no Drive pelo seletor.',
                         style: type.bodySmall?.copyWith(color: t.inkSoft),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _Card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.notifications_none_rounded,
+                            size: 20,
+                            color: t.accent,
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              'Lembretes',
+                              style: type.titleSmall?.copyWith(color: t.ink),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Dia 1 de cada mês, às 10h: um aviso para salvar o '
+                        'backup. As tarefas com data e hora também avisam.',
+                        style: type.bodySmall?.copyWith(color: t.inkSoft),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _notifications
+                            ? 'Notificações liberadas.'
+                            : 'Notificações bloqueadas — os lembretes não '
+                                  'aparecem.',
+                        style: type.bodySmall?.copyWith(
+                          color: _notifications ? t.inkSoft : t.danger,
+                        ),
+                      ),
+                      if (!_notifications) ...[
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          onPressed: _busy ? null : _allowNotifications,
+                          icon: const Icon(Icons.notifications_active_outlined),
+                          label: const Text('Permitir notificações'),
+                        ),
+                      ],
                     ],
                   ),
                 ),

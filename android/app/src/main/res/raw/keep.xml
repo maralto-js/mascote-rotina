@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    O ícone da notificação é escolhido pelo nome em tempo de execução
+    (`AndroidInitializationSettings('ic_notification')`), então o encolhedor de
+    recursos do release não tem como saber que ele é usado e o removeria.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

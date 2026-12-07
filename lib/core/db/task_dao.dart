@@ -51,15 +51,16 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
     return task;
   }
 
-  Future<void> updateTask(
+  /// Devolve a tarefa já atualizada (ou `null` se ela não existir mais).
+  Future<Task?> updateTask(
     String id, {
     required String title,
     String? notes,
     DateTime? dueAt,
     String repeatKind = 'none',
     String? repeatDays,
-  }) {
-    return (update(tasks)..where((t) => t.id.equals(id))).write(
+  }) async {
+    await (update(tasks)..where((t) => t.id.equals(id))).write(
       TasksCompanion(
         title: Value(title.trim()),
         notes: Value(_emptyToNull(notes)),
@@ -69,7 +70,16 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
         updatedAt: Value(DateTime.now()),
       ),
     );
+    return taskById(id);
   }
+
+  /// Uma tarefa só, para as ações vindas de notificação.
+  Future<Task?> taskById(String id) {
+    return (select(tasks)..where((t) => t.id.equals(id))).getSingleOrNull();
+  }
+
+  /// Todas as tarefas, inclusive as concluídas e as da caixa de entrada.
+  Future<List<Task>> allTasks() => select(tasks).get();
 
   /// Marca ou desmarca a conclusão. A ação inversa limpa `completedAt`.
   Future<void> setCompleted(String id, bool completed) async {
