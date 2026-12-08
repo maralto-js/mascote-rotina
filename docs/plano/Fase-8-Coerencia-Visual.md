@@ -32,7 +32,7 @@
 ## 3. O que ficou de fora (de propósito)
 
 - **AppBar em subpáginas** (Ajustes, Revisão, detalhe de projeto/livro, caixa de entrada): continuam com título curto e botão de voltar. É a hierarquia certa para rota empilhada; só herdaram a barra do sistema corrigida.
-- **Animação de troca de aba**: o `IndexedStack` do shell não anima. Um cross-fade de 180 ms é candidato para a `1.3.1`, mas não vale mexer no shell só por isso agora.
+- **Animação de troca de aba**: o `IndexedStack` do shell não anima. Um cross-fade de 180 ms é candidato para a `1.3.2`, mas não vale mexer no shell só por isso agora.
 - **Tipografia**: Fraunces e Public Sans já estavam certas; nenhum ajuste de fonte nesta fase.
 
 ## 4. Critérios de aceite
@@ -53,3 +53,21 @@ APK arm64-v8a: 30.268.645 bytes (versionCode 2017), SHA-256 `0a0894dcc191623f1a1
 
 - **R$ 0.** Nada novo instalado; só código de UI.
 - **1 dia** em tempo parcial: auditoria, componentes compartilhados, ajustes por aba e verificação no emulador.
+
+---
+
+## 7. Patch `1.3.1+18` — ícone e resumo teimoso
+
+Dois incômodos do uso no celular, resolvidos sem dependência nova.
+
+| Item | Como ficou |
+|---|---|
+| Ícone | o Flutter azul de exemplo saiu. O ícone agora é o próprio Capi (medalhão de `CapiPainter`) sobre o verde-lenço: `mipmap-anydpi-v26/ic_launcher.xml` com fundo `#2F6F6A` e frente dentro da zona segura de 66 dp, mais os PNGs legados (48–192 px) para Android antigo |
+| Reprodutibilidade | `design/icone-capi-1024.png` guarda o medalhão renderizado e `tool/compose_app_icon.py` recompõe todos os mipmaps com Pillow; nada de asset de terceiro |
+| Resumo do dia | além de `ongoing`, a notificação leva `FLAG_NO_CLEAR` (`additionalFlags: [0x20]`): launchers que ignoram o `ONGOING_EVENT` no "Limpar tudo" agora respeitam o resumo. Desligar o resumo em Ajustes continua removendo de vez |
+| Limite honesto | depois de reiniciar o celular o resumo volta na próxima abertura do app — de propósito, porque nada inicia sozinho no boot |
+
+Verificado no emulador (API 36): `dumpsys notification` mostra `flags=ONGOING_EVENT|NO_CLEAR|...`; com o processo morto (`am kill`), "Limpar tudo" apaga as outras notificações e mantém o resumo (id 9000). O ícone novo aparece no launcher e nos recentes. Screenshots em [`screenshots/fase8/07-icone.png`](../../screenshots/fase8/07-icone.png) e [`08-resumo-teimoso.png`](../../screenshots/fase8/08-resumo-teimoso.png).
+
+APK arm64-v8a: 30.428.925 bytes (versionCode 2018), SHA-256 `78fa354dc688fae382e54fc620ff30755b139d74bd1c27373bc272a8b48e67fc`; `mapping.txt` em `~/keys/mapping-1.3.1.txt`.
+

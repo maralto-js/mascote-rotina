@@ -19,7 +19,8 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 | `1.0.0+14` | 6 | release: APK por ABI (~30 MB), assinatura conferida, `mapping.txt` guardado e checklist da fase fechado |
 | `1.1.0+15` | 6 | resumo do dia fixo na barra de notificações (tarefas de hoje, atrasadas e meta de leitura) e editor de tarefa inteiro acima do teclado |
 | `1.2.0+16` | 7 | Capi vivo: 5 humores, reações a tarefa concluída/criada e meta de leitura, carinho por toque longo, sono por inatividade e switch em Ajustes |
-| **`1.3.0+17`** | **8** | **coerência visual: cabeçalho editorial comum às 4 abas, barra de status única no claro/escuro, brilho de papel por área, humor em ícones e CTAs do Foco/Projetos mais claros** |
+| `1.3.0+17` | 8 | coerência visual: cabeçalho editorial comum às 4 abas, barra de status única no claro/escuro, brilho de papel por área, humor em ícones e CTAs do Foco/Projetos mais claros |
+| **`1.3.1+18`** | **8** | **ícone do app com o Capi (legado + adaptativo) e resumo do dia que sobrevive ao "Limpar tudo"** |
 
 Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4), [`screenshots/fase6/`](screenshots/fase6), [`screenshots/fase7/`](screenshots/fase7) e [`screenshots/fase8/`](screenshots/fase8) — incluindo o resumo do dia na barra, o editor com o teclado aberto, os humores do Capi e as quatro abas com o cabeçalho novo.
 
@@ -71,6 +72,8 @@ lib/
   features/library/               estante, importação, detalhe, leitor, mapa
   features/mascot/                Capi vetorial e rig de animação
 android/app/src/main/kotlin/      canal `mascote/storage` e keep-screen-on
+design/                            arte-fonte do ícone (Capi em 1024 px)
+tool/                              scripts de build (ícones do Android)
 docs/plano/                       plano completo, fase por fase, e decisões
 test/                             testes de DAO, notificações e Capi (51)
 ```

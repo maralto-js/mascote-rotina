@@ -367,7 +367,7 @@ class NotificationService {
     }
   }
 
-  NotificationDetails _summaryDetails() => const NotificationDetails(
+  NotificationDetails _summaryDetails() => NotificationDetails(
     android: AndroidNotificationDetails(
       'daily',
       'Resumo do dia',
@@ -376,6 +376,9 @@ class NotificationService {
       priority: Priority.defaultPriority,
       ongoing: true,
       autoCancel: false,
+      // FLAG_NO_CLEAR: sobrevive ao "Limpar tudo" de launchers que ignoram
+      // o ONGOING_EVENT. Sem isso o resumo sumia com o app fechado.
+      additionalFlags: Int32List.fromList([0x20]),
       onlyAlertOnce: true,
       showWhen: false,
       silent: true,
