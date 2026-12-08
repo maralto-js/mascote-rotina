@@ -6,6 +6,7 @@ import '../../core/db/app_database.dart';
 import '../../core/db/task_dao.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../mascot/capi_mood.dart';
 import 'task_format.dart';
 
 Future<Task?> showTaskEditor(
@@ -162,6 +163,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
           projectId: widget.projectId,
         );
         unawaited(NotificationService.instance.scheduleTaskReminder(created));
+        CapiController.instance.think();
         if (!mounted) return;
         Navigator.of(context).pop(created);
       } else {

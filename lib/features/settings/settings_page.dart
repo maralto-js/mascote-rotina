@@ -7,6 +7,7 @@ import '../../core/db/app_database.dart';
 import '../../core/db/library_dao.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../mascot/capi_mood.dart';
 
 /// Ajustes do app, com o backup do banco em primeiro lugar.
 class SettingsPage extends StatefulWidget {
@@ -22,6 +23,7 @@ class _SettingsPageState extends State<SettingsPage> {
   BackupInfo _info = BackupInfo.empty;
   bool _notifications = false;
   bool _summary = true;
+  bool _capi = true;
   bool _loading = true;
   bool _busy = false;
 
@@ -35,13 +37,23 @@ class _SettingsPageState extends State<SettingsPage> {
     final info = await BackupService.info();
     final notifications = await NotificationService.instance.areEnabled();
     final summary = await LibraryDao(widget.database).summaryEnabled();
+    final capi = await LibraryDao(widget.database).reactionsEnabled();
     if (!mounted) return;
     setState(() {
       _info = info;
       _notifications = notifications;
       _summary = summary;
+      _capi = capi;
       _loading = false;
     });
+  }
+
+  Future<void> _setCapi(bool enabled) async {
+    await LibraryDao(widget.database).setReactionsEnabled(enabled);
+    CapiController.instance.playful = enabled;
+    if (!mounted) return;
+    setState(() => _capi = enabled);
+    _snack(enabled ? 'Capi reage de novo.' : 'Capi em repouso.');
   }
 
   Future<void> _setSummary(bool enabled) async {
@@ -379,6 +391,48 @@ class _SettingsPageState extends State<SettingsPage> {
                         subtitle: Text(
                           'Uma notificação fixa com as tarefas de hoje e a meta '
                           'de leitura. Atualiza ao concluir e ao ler.',
+                          style: type.bodySmall?.copyWith(color: t.inkSoft),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _Card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.pets_rounded, size: 20, color: t.accent),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              'Capi',
+                              style: type.titleSmall?.copyWith(color: t.ink),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Ele comemora tarefa concluída, pensa ao criar, '
+                        'festeja a meta de leitura e cochila depois de um '
+                        'tempo parado. Toque e segure para fazer carinho.',
+                        style: type.bodySmall?.copyWith(color: t.inkSoft),
+                      ),
+                      const SizedBox(height: 4),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _capi,
+                        onChanged: _setCapi,
+                        title: Text(
+                          'Capi reage',
+                          style: type.bodyMedium?.copyWith(color: t.ink),
+                        ),
+                        subtitle: Text(
+                          'Desligado, ele fica em repouso: continua '
+                          'respirando, mas não muda de humor.',
                           style: type.bodySmall?.copyWith(color: t.inkSoft),
                         ),
                       ),

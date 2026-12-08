@@ -17,9 +17,10 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 | `0.7.0+12` | 6 (parcial) | acessibilidade: contraste 4,5:1, toque de 48 dp, rótulos do TalkBack e fonte 200% sem corte |
 | `0.8.0+13` | 6 (parcial) | tema e performance: fontes empacotadas, números tabulares, abertura de 1,1 s e UI thread abaixo de 4 ms |
 | `1.0.0+14` | 6 | release: APK por ABI (~30 MB), assinatura conferida, `mapping.txt` guardado e checklist da fase fechado |
-| **`1.1.0+15`** | **6** | **resumo do dia fixo na barra de notificações (tarefas de hoje, atrasadas e meta de leitura) e editor de tarefa inteiro acima do teclado** |
+| `1.1.0+15` | 6 | resumo do dia fixo na barra de notificações (tarefas de hoje, atrasadas e meta de leitura) e editor de tarefa inteiro acima do teclado |
+| **`1.2.0+16`** | **7** | **Capi vivo: 5 humores, reações a tarefa concluída/criada e meta de leitura, carinho por toque longo, sono por inatividade e switch em Ajustes** |
 
-Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4) e [`screenshots/fase6/`](screenshots/fase6) — incluindo o resumo do dia na barra e o editor com o teclado aberto.
+Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4), [`screenshots/fase6/`](screenshots/fase6) e [`screenshots/fase7/`](screenshots/fase7) — incluindo o resumo do dia na barra, o editor com o teclado aberto e os humores do Capi.
 
 Cada versão publicada também fica commitada em [`apk/`](apk), com o SHA-256 no índice — dá para baixar direto do repositório sem passar pela release.
 
@@ -33,6 +34,7 @@ Cada versão publicada também fica commitada em [`apk/`](apk), com o SHA-256 no
 - Modo foco: serviço nativo Kotlin (`FocusBlockerService`, foreground `specialUse`), `UsageStatsManager` + `LockOverlayActivity`, ponte `mascote/focus`
 - Backup: `VACUUM INTO` no Dart + `BackupBridge` (SAF, validação e troca do banco) na aba Ajustes
 - Notificações: `flutter_local_notifications` 23 + `timezone`, agendamento inexato (`inexactAllowWhileIdle`, sem `SCHEDULE_EXACT_ALARM`); tudo é reagendado a cada abertura. O resumo do dia é uma notificação fixa (id 9000, canal `daily`, silenciosa) reescrita quando o banco muda
+- Capi: `CustomPainter` vetorial com 5 humores desenhados no próprio vetor, um `CapiController` (`ChangeNotifier`) para o app inteiro e timers de piscada/orelha/sono; nenhuma dependência nova
 
 ## Como rodar
 
@@ -68,7 +70,7 @@ lib/
   features/mascot/                Capi vetorial e rig de animação
 android/app/src/main/kotlin/      canal `mascote/storage` e keep-screen-on
 docs/plano/                       plano completo, fase por fase, e decisões
-test/                             testes de DAO e de notificações (43)
+test/                             testes de DAO, notificações e Capi (51)
 ```
 
 ## Decisões que valem lembrar
@@ -85,5 +87,6 @@ test/                             testes de DAO e de notificações (43)
 - Projeto parado aparece **uma vez por dia** e só volta depois de 7 dias — o Capi pergunta, não cobra.
 - O **resumo do dia** vive numa notificação fixa (id 9000, silenciosa, sem som nem vibração): título "N tarefas para hoje"/"Tudo feito hoje ✓", corpo com atrasadas e "Leitura: X de Y páginas". Atualiza ~1 s depois de qualquer escrita no banco (tarefa, página, meta) e ao voltar para o app; sem serviço em segundo plano, depois de reiniciar o aparelho ele volta na próxima abertura.
 - O toque no resumo abre Tarefas; a ação **Anotar** abre a captura. O rodapé do editor de tarefa fica sempre acima do teclado.
+- O **Capi reage** a eventos reais: concluir tarefa (olho em arco), criar tarefa (pensando), bater a meta no leitor (faíscas) e 4 min parado (sono com "z"). Toque longo faz carinho; toque curto ou voltar ao app acorda. O switch em Ajustes desliga as reações sem parar a respiração, e `disableAnimations` deixa a pose estática do humor atual.
 
 O plano detalhado, com custos, riscos e testes de aceitação, está em [`docs/plano/`](docs/plano).

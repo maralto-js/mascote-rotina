@@ -11,6 +11,7 @@ import '../../core/db/library_dao.dart';
 import '../../core/focus/focus_bridge.dart';
 import '../../core/storage/device_storage.dart';
 import '../../core/theme/app_theme.dart';
+import '../mascot/capi_mood.dart';
 import 'library_format.dart';
 import 'page_map.dart';
 
@@ -58,6 +59,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   bool _keepAwake = true;
   bool _chrome = true;
   bool _completionShown = false;
+  /// Meta de hoje já estava batida na leitura anterior desta sessão.
+  bool? _goalWasMet;
   bool _started = false;
 
   @override
@@ -70,8 +73,19 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       1,
       _pageCount,
     );
+    unawaited(_primeGoal());
     _startDwellTimer();
     unawaited(_start());
+  }
+
+  /// Foto da meta ao abrir: sem isso, quem cruza a meta na primeira página
+  /// contada da sessão não veria a celebração.
+  Future<void> _primeGoal() async {
+    final goal = await _dao.dailyGoal();
+    final read = await _dao.pagesReadOn(DateTime.now());
+    // Se uma página contou antes desta consulta, o valor já é confiável.
+    if (!mounted || _goalWasMet != null) return;
+    _goalWasMet = read >= goal;
   }
 
   Future<void> _start() async {
@@ -235,6 +249,10 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     try {
       final goal = await _dao.dailyGoal();
       final read = await _dao.pagesReadOn(DateTime.now());
+      final met = read >= goal;
+      // Só comemora na virada: abrir o leitor com a meta já batida não conta.
+      if (_goalWasMet == false && met) CapiController.instance.celebrate();
+      _goalWasMet = met;
       await FocusBridge.updateRemaining(goal - read);
     } catch (_) {
       // Sem canal nativo ou serviço parado: a leitura segue normalmente.

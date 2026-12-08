@@ -9,6 +9,7 @@ import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../focus/focus_home_card.dart';
 import '../library/reading_home_card.dart';
+import '../mascot/capi_mood.dart';
 import '../mascot/capi_portrait.dart';
 import '../plan/plan_home_cards.dart';
 import '../plan/quick_capture_sheet.dart';
@@ -252,7 +253,9 @@ class _TasksPageState extends State<TasksPage> {
           onTap: () => showTaskEditor(context, dao: _dao, task: task),
           onToggle: () {
             HapticFeedback.lightImpact();
-            _dao.setCompleted(task.id, task.completedAt == null);
+            final completing = task.completedAt == null;
+            _dao.setCompleted(task.id, completing);
+            if (completing) CapiController.instance.react(CapiMood.happy);
             _syncNotifications();
           },
         ),

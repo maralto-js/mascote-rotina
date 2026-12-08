@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/db/app_database.dart';
+import 'core/db/library_dao.dart';
 import 'core/db/task_dao.dart';
 import 'core/notifications/notification_service.dart';
 import 'features/focus/focus_page.dart';
 import 'features/library/library_page.dart';
+import 'features/mascot/capi_mood.dart';
 import 'features/plan/projects_page.dart';
 import 'features/plan/quick_capture_sheet.dart';
 import 'features/settings/settings_page.dart';
@@ -54,7 +56,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _queueSummary();
+    if (state == AppLifecycleState.resumed) {
+      _queueSummary();
+      CapiController.instance.wake();
+    }
   }
 
   /// Junta as escritas em rajada (uma conclusão mexe em várias tabelas).
@@ -71,6 +76,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final service = NotificationService.instance;
     await service.ensurePermission();
     if (!mounted) return;
+    final capi = CapiController.instance;
+    capi.playful = await LibraryDao(widget.database).reactionsEnabled();
+    capi.start();
     await service.syncTasks(_dao);
     await service.scheduleBackupReminders();
     await service.refreshSummary(widget.database);

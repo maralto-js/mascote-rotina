@@ -16,6 +16,7 @@ Link `raw.githubusercontent.com` não serve aqui: ele ignora a sessão do navega
 | 0.5.0 | `mascote-rotina-0.5.0.apk` | `ac0f5730d97b2748f7e416cfea0b13a395884b3fbf39c15b7820fbfec1876d6f` |
 | 1.0.0 | `mascote-rotina-1.0.0.apk` (arm64-v8a) | `0bb754f611ae74003282c8ffdd5425a93e404301c4557de8154d8b589b7098cb` |
 | 1.1.0 | `mascote-rotina-1.1.0.apk` (arm64-v8a) | `1507965c16d56923cfc5a9175fcd19f92b1dc95b12fc9ba14a4f9cc03d3f6b8c` |
+| 1.2.0 | `mascote-rotina-1.2.0.apk` (arm64-v8a) | `7ef2d69782c703e167ed1defc7a2532ec34cad681d8870c7cd60714ad5e31878` |
 
 Instalação: copie o APK para o celular, abra e permita a instalação de fontes desconhecidas para o app de arquivos. A assinatura é a mesma desde a 0.1.0, então instalar por cima mantém os dados.
 

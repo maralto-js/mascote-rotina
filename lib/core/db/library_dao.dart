@@ -550,6 +550,15 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
   Future<void> setSummaryEnabled(bool enabled) =>
       setSetting('daily_summary', enabled ? 'true' : 'false');
 
+  /// O Capi reage a eventos do app; desligar só o deixa em repouso.
+  Future<bool> reactionsEnabled() async {
+    final value = await setting('capi_reactions');
+    return value != 'false';
+  }
+
+  Future<void> setReactionsEnabled(bool enabled) =>
+      setSetting('capi_reactions', enabled ? 'true' : 'false');
+
   static DateTime _dayOnly(DateTime value) =>
       DateTime(value.year, value.month, value.day);
 

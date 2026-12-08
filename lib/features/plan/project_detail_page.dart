@@ -8,6 +8,7 @@ import '../../core/db/plan_dao.dart';
 import '../../core/db/task_dao.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../mascot/capi_mood.dart';
 import '../mascot/capi_portrait.dart';
 import '../tasks/task_editor_sheet.dart';
 import '../tasks/task_tile.dart';
@@ -103,6 +104,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                         : () {
                             HapticFeedback.lightImpact();
                             _taskDao.setCompleted(next.id, true);
+                            CapiController.instance.react(CapiMood.happy);
                             _syncNotifications();
                           },
                   ),
@@ -142,6 +144,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                         onToggle: () {
                           HapticFeedback.lightImpact();
                           _taskDao.setCompleted(task.id, true);
+                          CapiController.instance.react(CapiMood.happy);
                           _syncNotifications();
                         },
                         onDelete: () => _deleteTask(task),

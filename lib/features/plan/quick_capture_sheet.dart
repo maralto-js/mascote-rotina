@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/task_dao.dart';
 import '../../core/theme/app_theme.dart';
+import '../mascot/capi_mood.dart';
 
 /// Captura de uma linha: só o título, direto para a caixa de entrada.
 Future<void> showQuickCapture(
@@ -17,6 +18,7 @@ Future<void> showQuickCapture(
   final trimmed = title?.trim() ?? '';
   if (trimmed.isEmpty) return;
   await dao.createTask(title: trimmed, bucket: 'inbox');
+  CapiController.instance.think();
   if (!context.mounted) return;
   ScaffoldMessenger.of(
     context,

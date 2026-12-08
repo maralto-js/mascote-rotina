@@ -82,6 +82,13 @@ class AppDatabase extends _$AppDatabase {
         ),
         mode: InsertMode.insertOrIgnore,
       );
+      await into(appSettings).insert(
+        const AppSettingsCompanion(
+          key: Value('capi_reactions'),
+          value: Value('true'),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
     },
   );
 
