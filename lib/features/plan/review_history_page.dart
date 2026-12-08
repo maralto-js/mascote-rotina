@@ -95,9 +95,10 @@ class _ReviewCard extends StatelessWidget {
               color: t.accentSoft,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(
-              mood == null ? '✓' : moodEmoji[mood]!,
-              style: const TextStyle(fontSize: 20),
+            child: Icon(
+              mood == null ? Icons.check_rounded : moodIcon(mood),
+              size: 22,
+              color: t.accent,
             ),
           ),
           const SizedBox(width: 12),

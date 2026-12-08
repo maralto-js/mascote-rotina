@@ -57,7 +57,14 @@ const moodLabels = {
   5: 'Ótima',
 };
 
-const moodEmoji = {1: '😞', 2: '😕', 3: '😐', 4: '🙂', 5: '😄'};
+/// Rosto redondo para cada nota de humor — o app não usa emoji na interface.
+IconData moodIcon(int mood) => switch (mood) {
+  1 => Icons.sentiment_very_dissatisfied_rounded,
+  2 => Icons.sentiment_dissatisfied_rounded,
+  3 => Icons.sentiment_neutral_rounded,
+  4 => Icons.sentiment_satisfied_rounded,
+  _ => Icons.sentiment_very_satisfied_rounded,
+};
 
 /// Cartão de papel usado nas telas de projeto e revisão.
 class PlanCard extends StatelessWidget {

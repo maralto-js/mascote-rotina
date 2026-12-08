@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/db/app_database.dart';
 import '../../core/db/plan_dao.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/ui/page_glow.dart';
+import '../../core/ui/page_header.dart';
 import '../mascot/capi_portrait.dart';
 import 'inbox_page.dart';
 import 'plan_format.dart';
@@ -28,81 +30,90 @@ class _ProjectsPageState extends State<ProjectsPage> {
     final t = context.tokens;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Projetos', style: context.type.titleMedium),
-        actions: [
-          IconButton(
-            onPressed: () => _openInbox(context),
-            icon: const Icon(Icons.inbox_rounded),
-            tooltip: 'Caixa de entrada',
-          ),
-          IconButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ReviewHistoryPage(database: widget.database),
-              ),
-            ),
-            icon: const Icon(Icons.history_rounded),
-            tooltip: 'Histórico de revisões',
-          ),
-        ],
-      ),
-      body: StreamBuilder<List<Project>>(
-        stream: _dao.watchProjects(),
-        builder: (context, projectsSnapshot) {
-          if (!projectsSnapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final projects = projectsSnapshot.data!;
-          return StreamBuilder<List<Task>>(
-            stream: _dao.watchEveryTask(),
-            builder: (context, tasksSnapshot) {
-              final tasks = tasksSnapshot.data ?? const <Task>[];
-              final now = DateTime.now();
-              final visible =
-                  projects
-                      .where((project) => _matchesFilter(project, now))
-                      .toList()
-                    ..sort(
-                      (a, b) =>
-                          a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-                    );
+      body: Stack(
+        children: [
+          const Positioned.fill(child: PageGlow()),
+          SafeArea(
+          bottom: false,
+          child: StreamBuilder<List<Project>>(
+            stream: _dao.watchProjects(),
+            builder: (context, projectsSnapshot) {
+              if (!projectsSnapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final projects = projectsSnapshot.data!;
+              return StreamBuilder<List<Task>>(
+                stream: _dao.watchEveryTask(),
+                builder: (context, tasksSnapshot) {
+                  final tasks = tasksSnapshot.data ?? const <Task>[];
+                  final now = DateTime.now();
+                  final visible =
+                      projects
+                          .where((project) => _matchesFilter(project, now))
+                          .toList()
+                        ..sort(
+                          (a, b) => a.name.toLowerCase().compareTo(
+                            b.name.toLowerCase(),
+                          ),
+                        );
 
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
-                children: [
-                  Text(
-                    'Um resultado por vez. Cada projeto vivo tem uma '
-                    'próxima ação escrita.',
-                    style: context.type.bodyMedium?.copyWith(color: t.inkSoft),
-                  ),
-                  const SizedBox(height: 18),
-                  _StatusFilters(
-                    selected: _status,
-                    counts: _counts(projects, now),
-                    onSelected: (status) => setState(() => _status = status),
-                  ),
-                  const SizedBox(height: 18),
-                  if (visible.isEmpty)
-                    _EmptyProjects(
-                      status: _status,
-                      onCreate: () => _openEditor(context),
-                    )
-                  else
-                    for (final project in visible) ...[
-                      _ProjectCard(
-                        project: project,
-                        tasks: tasks,
-                        now: now,
-                        onTap: () => _openDetail(context, project.id),
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 130),
+                    children: [
+                      PageHeader(
+                        eyebrow: 'Seu plano',
+                        title: 'Projetos',
+                        subtitle:
+                            'Um resultado por vez. Cada projeto vivo tem uma '
+                            'próxima ação escrita.',
+                        actions: [
+                          IconButton(
+                            onPressed: () => _openInbox(context),
+                            icon: const Icon(Icons.inbox_rounded),
+                            tooltip: 'Caixa de entrada',
+                            color: t.inkSoft,
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ReviewHistoryPage(
+                                  database: widget.database,
+                                ),
+                              ),
+                            ),
+                            icon: const Icon(Icons.history_rounded),
+                            tooltip: 'Histórico de revisões',
+                            color: t.inkSoft,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 18),
+                      _StatusFilters(
+                        selected: _status,
+                        counts: _counts(projects, now),
+                        onSelected: (status) => setState(() => _status = status),
+                      ),
+                      const SizedBox(height: 18),
+                      if (visible.isEmpty)
+                        _EmptyProjects(status: _status)
+                      else
+                        for (final project in visible) ...[
+                          _ProjectCard(
+                            project: project,
+                            tasks: tasks,
+                            now: now,
+                            onTap: () => _openDetail(context, project.id),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                     ],
-                ],
+                  );
+                },
               );
             },
-          );
-        },
+          ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEditor(context),
@@ -366,10 +377,9 @@ class _Pill extends StatelessWidget {
 }
 
 class _EmptyProjects extends StatelessWidget {
-  const _EmptyProjects({required this.status, required this.onCreate});
+  const _EmptyProjects({required this.status});
 
   final String status;
-  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
@@ -397,14 +407,6 @@ class _EmptyProjects extends StatelessWidget {
             style: type.bodyMedium?.copyWith(color: t.inkSoft),
             textAlign: TextAlign.center,
           ),
-          if (isDefault) ...[
-            const SizedBox(height: 18),
-            OutlinedButton.icon(
-              onPressed: onCreate,
-              icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('Criar projeto'),
-            ),
-          ],
         ],
       ),
     );

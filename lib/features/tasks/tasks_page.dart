@@ -7,6 +7,8 @@ import '../../core/db/app_database.dart';
 import '../../core/db/task_dao.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/ui/page_glow.dart';
+import '../../core/ui/page_header.dart';
 import '../focus/focus_home_card.dart';
 import '../library/reading_home_card.dart';
 import '../mascot/capi_mood.dart';
@@ -53,7 +55,7 @@ class _TasksPageState extends State<TasksPage> {
       child: Scaffold(
         body: Stack(
           children: [
-            const Positioned.fill(child: _PaperGlow()),
+            const Positioned.fill(child: PageGlow()),
             SafeArea(
               bottom: false,
               child: StreamBuilder<List<Task>>(
@@ -70,10 +72,28 @@ class _TasksPageState extends State<TasksPage> {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 170),
                     children: [
-                      _Header(
-                        now: now,
-                        onCreate: _openEditor,
-                        onSettings: _openSettings,
+                      PageHeader(
+                        eyebrow: greeting(now),
+                        title: 'Tarefas',
+                        subtitle: longDate(now),
+                        actions: [
+                          IconButton(
+                            onPressed: _openSettings,
+                            icon: const Icon(Icons.settings_outlined),
+                            tooltip: 'Ajustes e backup',
+                            color: t.inkSoft,
+                          ),
+                          IconButton(
+                            onPressed: _openEditor,
+                            icon: const Icon(Icons.add_rounded),
+                            tooltip: 'Nova tarefa com data',
+                            style: IconButton.styleFrom(
+                              backgroundColor: t.surface,
+                              side: BorderSide(color: t.line),
+                            ),
+                            color: t.ink,
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 20),
                       _TodayCard(stats: stats, showMascot: tasks.isNotEmpty),
@@ -302,67 +322,6 @@ class _TasksPageState extends State<TasksPage> {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.now,
-    required this.onCreate,
-    required this.onSettings,
-  });
-
-  final DateTime now;
-  final VoidCallback onCreate;
-  final VoidCallback onSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final type = context.type;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                greeting(now).toUpperCase(),
-                style: type.labelSmall?.copyWith(
-                  color: t.inkSoft,
-                  letterSpacing: 1.4,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text('Tarefas', style: type.displaySmall?.copyWith(color: t.ink)),
-              const SizedBox(height: 4),
-              Text(
-                longDate(now),
-                style: type.bodyMedium?.copyWith(color: t.inkSoft),
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          onPressed: onSettings,
-          icon: const Icon(Icons.settings_outlined),
-          tooltip: 'Ajustes e backup',
-          color: t.inkSoft,
-        ),
-        IconButton(
-          onPressed: onCreate,
-          icon: const Icon(Icons.add_rounded),
-          tooltip: 'Nova tarefa com data',
-          style: IconButton.styleFrom(
-            backgroundColor: t.surface,
-            side: BorderSide(color: t.line),
-          ),
-          color: t.ink,
-        ),
-      ],
-    );
-  }
-}
-
 class _DayStats {
   const _DayStats({
     required this.doneToday,
@@ -538,30 +497,6 @@ class _ProgressBar extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _PaperGlow extends StatelessWidget {
-  const _PaperGlow();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.bg,
-        gradient: RadialGradient(
-          center: const Alignment(0.85, -0.95),
-          radius: 1.25,
-          colors: [
-            t.accent.withValues(alpha: isDark ? 0.17 : 0.10),
-            t.bg.withValues(alpha: 0),
-          ],
-        ),
-      ),
     );
   }
 }

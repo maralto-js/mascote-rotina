@@ -1,0 +1,55 @@
+# Fase 8 — Coerência visual (pós-v1.0)
+
+**Objetivo:** deixar as quatro abas com a mesma voz visual — mesmo cabeçalho, mesma barra do sistema, mesmo fundo de papel — sem trocar a identidade que já existia (creme, Fraunces, verde-lenço, âmbar).
+
+**Status:** entregue na `1.3.0+17` (08/12/2026). Nenhuma dependência nova; APK arm64 +528 bytes.
+
+## 1. O que a auditoria encontrou
+
+| Onde | Problema |
+|---|---|
+| Barra de status | branca em telas sem `AppBar` (Projetos, Biblioteca, Foco) e no leitor; ícones claros sumiam no papel creme em algumas rotas |
+| Cabeçalhos | cada aba tinha um desenho próprio: Tarefas com etiqueta + data, Biblioteca com outra etiqueta, Projetos e Foco com `AppBar` de título simples |
+| Projetos | dois caminhos para criar projeto: o `FAB` "Novo projeto" e um botão dentro do estado vazio |
+| Humor da revisão | emoji (`😞 … 😄`) como ícone de interface, contra a regra de não usar emoji na UI |
+| Foco | botão cinza desabilitado "Falta permissão" — parecia erro, não orientação |
+| Fundo | brilho radial só em Tarefas e Biblioteca; Projetos e Foco ficavam chapados |
+
+## 2. O que mudou
+
+| Item | Como ficou |
+|---|---|
+| `PageHeader` | novo `lib/core/ui/page_header.dart` com etiqueta em caixa alta, título em Fraunces e uma linha de apoio; ações alinhadas à direita no mesmo lugar nas quatro abas |
+| Etiquetas | Tarefas = saudação ("Bom dia"); Biblioteca = "Biblioteca"; Projetos = "Seu plano"; Foco = "Modo foco" |
+| Projetos e Foco | sem `AppBar`: o cabeçalho editorial ocupa o topo e as ações (caixa de entrada, histórico, atualizar) ficam dentro dele |
+| `PageGlow` | novo `lib/core/ui/page_glow.dart`; mesmo radial, com dois tons: verde em Tarefas/Projetos e âmbar em Biblioteca/Foco |
+| Barra do sistema | `MaterialApp.builder` aplica um único `SystemUiOverlayStyle` a todas as rotas (ícones escuros no claro, claros no escuro, barra de navegação na cor do papel) + `appBarTheme.systemOverlayStyle` para as subpáginas |
+| Humor | `moodIcon()` devolve ícones Material (`sentiment_*`); usado nas fichas da revisão, no resumo da home e no histórico |
+| Foco | o botão desabilitado virou uma caixa informativa com cadeado: "Falta liberar as permissões acima para começar." Quando a meta é cumprida, vira check com "Meta de hoje cumprida — o foco fica livre." |
+| Projetos | o CTA duplicado do estado vazio foi removido; o `FAB` é o único caminho |
+| Biblioteca | o `_LibraryGlow` local saiu; a tela usa o `PageGlow` compartilhado |
+
+## 3. O que ficou de fora (de propósito)
+
+- **AppBar em subpáginas** (Ajustes, Revisão, detalhe de projeto/livro, caixa de entrada): continuam com título curto e botão de voltar. É a hierarquia certa para rota empilhada; só herdaram a barra do sistema corrigida.
+- **Animação de troca de aba**: o `IndexedStack` do shell não anima. Um cross-fade de 180 ms é candidato para a `1.3.1`, mas não vale mexer no shell só por isso agora.
+- **Tipografia**: Fraunces e Public Sans já estavam certas; nenhum ajuste de fonte nesta fase.
+
+## 4. Critérios de aceite
+
+- As quatro abas abrem com o mesmo cabeçalho, mesma margem e ações no mesmo canto.
+- Ícones da barra de status legíveis no claro e no escuro, inclusive em rotas sem `AppBar`.
+- Nenhum emoji como ícone de interface.
+- Toque mínimo de 48 dp e contraste preservados; `disableAnimations` continua respeitado.
+- `flutter analyze` limpo e **51/51** testes verdes.
+
+## 5. Verificação
+
+Emulador API 36, release x86_64 (versionCode 4017), claro e escuro: cabeçalho e brilho coerentes em Tarefas, Projetos, Biblioteca e Foco; revisão com as fichas de humor em ícone; Ajustes com a barra de status escura sobre o papel e clara no tema escuro. Screenshots em [`screenshots/fase8/`](../../screenshots/fase8).
+
+APK arm64-v8a: 30.268.645 bytes (versionCode 2017), SHA-256 `0a0894dcc191623f1a1fe0da8f5a7d014bc3b30206652edd598a202e89c1c9bd`; `mapping.txt` em `~/keys/mapping-1.3.0.txt`; assinatura `fa29c839…c270c` (a mesma desde a 0.1.0).
+
+## 6. Custo e prazo
+
+- **R$ 0.** Nada novo instalado; só código de UI.
+- **1 dia** em tempo parcial: auditoria, componentes compartilhados, ajustes por aba e verificação no emulador.

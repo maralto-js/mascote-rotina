@@ -7,6 +7,8 @@ import '../../core/db/focus_dao.dart';
 import '../../core/db/library_dao.dart';
 import '../../core/focus/focus_bridge.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/ui/page_glow.dart';
+import '../../core/ui/page_header.dart';
 import 'focus_apps_page.dart';
 
 class FocusPage extends StatefulWidget {
@@ -257,84 +259,91 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
     final type = context.type;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Foco', style: type.titleMedium),
-        actions: [
-          IconButton(
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Atualizar permissões',
+      body: Stack(
+        children: [
+          const Positioned.fill(child: PageGlow(tone: PageGlowTone.amber)),
+          SafeArea(
+          bottom: false,
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 120),
+                  children: [
+                    PageHeader(
+                      eyebrow: 'Modo foco',
+                      title: 'Foco',
+                      subtitle: _status.running
+                          ? 'Sessão em andamento. Só o que você liberou fica '
+                                'acessível até a meta.'
+                          : 'Você decide quando começar. O Capi segura as '
+                                'distrações até a meta do dia.',
+                      actions: [
+                        IconButton(
+                          onPressed: _loading ? null : _load,
+                          icon: const Icon(Icons.refresh_rounded),
+                          tooltip: 'Atualizar permissões',
+                          color: t.inkSoft,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  if (_status.running)
+                    _ActiveCard(
+                      status: _status,
+                      session: _session,
+                      goal: _goal,
+                      emergencyLeft: _status.emergencyLeftToday,
+                      busy: _busy,
+                      onEmergency: _emergency,
+                      onStop: _stop,
+                    )
+                  else
+                    _SetupCard(
+                      goal: _goal,
+                      pagesToday: _pagesToday,
+                      remaining: _remaining,
+                      permissions: _permissions,
+                      allowedCount: _allowed.length,
+                      busy: _busy,
+                      onStart: _start,
+                      onOpenApps: _openApps,
+                      onUsage: () async {
+                        await FocusBridge.openUsageAccess();
+                      },
+                      onOverlay: () async {
+                        await FocusBridge.openOverlaySettings();
+                      },
+                      onNotifications: _requestNotifications,
+                      onNotificationSettings: () async {
+                        await FocusBridge.openNotificationSettings();
+                      },
+                      onBattery: () async {
+                        await FocusBridge.openBatterySettings();
+                      },
+                    ),
+                  const SizedBox(height: 18),
+                  _AllowedCard(count: _allowed.length, onTap: _openApps),
+                  const SizedBox(height: 26),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'SESSÕES',
+                          style: type.labelSmall?.copyWith(
+                            color: t.inkSoft,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _History(database: widget.database, now: DateTime.now()),
+                ],
+              ),
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-              children: [
-                Text(
-                  _status.running
-                      ? 'Sessão em andamento. Só o que você liberou fica '
-                            'acessível até a meta.'
-                      : 'Você decide quando começar. O Capi segura as '
-                            'distrações até a meta do dia.',
-                  style: type.bodyMedium?.copyWith(color: t.inkSoft),
-                ),
-                const SizedBox(height: 16),
-                if (_status.running)
-                  _ActiveCard(
-                    status: _status,
-                    session: _session,
-                    goal: _goal,
-                    emergencyLeft: _status.emergencyLeftToday,
-                    busy: _busy,
-                    onEmergency: _emergency,
-                    onStop: _stop,
-                  )
-                else
-                  _SetupCard(
-                    goal: _goal,
-                    pagesToday: _pagesToday,
-                    remaining: _remaining,
-                    permissions: _permissions,
-                    allowedCount: _allowed.length,
-                    busy: _busy,
-                    onStart: _start,
-                    onOpenApps: _openApps,
-                    onUsage: () async {
-                      await FocusBridge.openUsageAccess();
-                    },
-                    onOverlay: () async {
-                      await FocusBridge.openOverlaySettings();
-                    },
-                    onNotifications: _requestNotifications,
-                    onNotificationSettings: () async {
-                      await FocusBridge.openNotificationSettings();
-                    },
-                    onBattery: () async {
-                      await FocusBridge.openBatterySettings();
-                    },
-                  ),
-                const SizedBox(height: 18),
-                _AllowedCard(count: _allowed.length, onTap: _openApps),
-                const SizedBox(height: 26),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'SESSÕES',
-                        style: type.labelSmall?.copyWith(
-                          color: t.inkSoft,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                _History(database: widget.database, now: DateTime.now()),
-              ],
-            ),
     );
   }
 }
@@ -489,26 +498,50 @@ class _SetupCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          FilledButton.icon(
-            onPressed: busy || met || !permissions.ready ? null : onStart,
-            icon: busy
-                ? SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: t.onAccent,
+          if (permissions.ready && !met)
+            FilledButton.icon(
+              onPressed: busy ? null : onStart,
+              icon: busy
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: t.onAccent,
+                      ),
+                    )
+                  : const Icon(Icons.center_focus_strong_rounded),
+              label: Text(busy ? 'Preparando…' : 'Começar foco'),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: t.surfaceAlt,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: t.line),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    met
+                        ? Icons.check_circle_outline_rounded
+                        : Icons.lock_outline_rounded,
+                    size: 20,
+                    color: t.inkSoft,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      met
+                          ? 'Meta de hoje cumprida — o foco fica livre.'
+                          : 'Falta liberar as permissões acima para começar.',
+                      style: type.bodySmall?.copyWith(color: t.inkSoft),
                     ),
-                  )
-                : const Icon(Icons.center_focus_strong_rounded),
-            label: Text(
-              met
-                  ? 'Meta já cumprida'
-                  : !permissions.ready
-                  ? 'Falta permissão'
-                  : 'Começar foco',
+                  ),
+                ],
+              ),
             ),
-          ),
           if (!permissions.notifications) ...[
             const SizedBox(height: 4),
             TextButton(

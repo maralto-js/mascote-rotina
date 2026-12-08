@@ -6,6 +6,8 @@ import '../../core/db/app_database.dart';
 import '../../core/db/library_dao.dart';
 import '../../core/storage/device_storage.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/ui/page_glow.dart';
+import '../../core/ui/page_header.dart';
 import '../mascot/capi_portrait.dart';
 import 'book_cover.dart';
 import 'book_detail_page.dart';
@@ -46,7 +48,7 @@ class _LibraryPageState extends State<LibraryPage> {
     return Scaffold(
       body: Stack(
         children: [
-          Positioned.fill(child: _LibraryGlow(color: t)),
+          const Positioned.fill(child: PageGlow(tone: PageGlowTone.amber)),
           SafeArea(
             bottom: false,
             child: StreamBuilder<List<Book>>(
@@ -56,6 +58,8 @@ class _LibraryPageState extends State<LibraryPage> {
                 final filtered = _shelf == null
                     ? books
                     : books.where((b) => b.shelf == _shelf).toList();
+                final reading = books.where((b) => b.shelf == 'reading').length;
+                final done = books.where((b) => b.shelf == 'done').length;
                 final totalBytes = books.fold<int>(
                   0,
                   (sum, book) => sum + book.fileBytes,
@@ -69,9 +73,23 @@ class _LibraryPageState extends State<LibraryPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _Header(
-                              books: books,
-                              onSettings: _openSettings,
+                            PageHeader(
+                              eyebrow: 'Biblioteca',
+                              title: 'Estante',
+                              subtitle:
+                                  '${plural(books.length, 'livro', 'livros')} · '
+                                  '$reading lendo · $done '
+                                  '${done == 1 ? 'lido' : 'lidos'}',
+                              actions: [
+                                IconButton(
+                                  onPressed: _openSettings,
+                                  tooltip: 'Ajustes de leitura',
+                                  icon: Icon(
+                                    Icons.tune_rounded,
+                                    color: t.inkSoft,
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 18),
                             _GoalCard(dao: _dao),
@@ -270,54 +288,6 @@ class _LibraryPageState extends State<LibraryPage> {
         ),
       );
     }
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.books, required this.onSettings});
-
-  final List<Book> books;
-  final VoidCallback onSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final type = context.type;
-    final reading = books.where((b) => b.shelf == 'reading').length;
-    final done = books.where((b) => b.shelf == 'done').length;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'BIBLIOTECA',
-                style: type.labelSmall?.copyWith(
-                  color: t.inkSoft,
-                  letterSpacing: 1.4,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text('Estante', style: type.displaySmall?.copyWith(color: t.ink)),
-              const SizedBox(height: 4),
-              Text(
-                '${plural(books.length, 'livro', 'livros')} · '
-                '$reading lendo · $done ${done == 1 ? 'lido' : 'lidos'}',
-                style: type.bodyMedium?.copyWith(color: t.inkSoft),
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          onPressed: onSettings,
-          tooltip: 'Ajustes de leitura',
-          icon: Icon(Icons.tune_rounded, color: t.inkSoft),
-        ),
-      ],
-    );
   }
 }
 
@@ -871,30 +841,6 @@ class _ImportProgressDialog extends StatelessWidget {
               ],
             );
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _LibraryGlow extends StatelessWidget {
-  const _LibraryGlow({required this.color});
-
-  final AppColors color;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.bg,
-        gradient: RadialGradient(
-          center: const Alignment(-0.9, -0.9),
-          radius: 1.3,
-          colors: [
-            color.amber.withValues(alpha: isDark ? 0.12 : 0.07),
-            color.bg.withValues(alpha: 0),
-          ],
         ),
       ),
     );

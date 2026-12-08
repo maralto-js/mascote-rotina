@@ -18,9 +18,10 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 | `0.8.0+13` | 6 (parcial) | tema e performance: fontes empacotadas, números tabulares, abertura de 1,1 s e UI thread abaixo de 4 ms |
 | `1.0.0+14` | 6 | release: APK por ABI (~30 MB), assinatura conferida, `mapping.txt` guardado e checklist da fase fechado |
 | `1.1.0+15` | 6 | resumo do dia fixo na barra de notificações (tarefas de hoje, atrasadas e meta de leitura) e editor de tarefa inteiro acima do teclado |
-| **`1.2.0+16`** | **7** | **Capi vivo: 5 humores, reações a tarefa concluída/criada e meta de leitura, carinho por toque longo, sono por inatividade e switch em Ajustes** |
+| `1.2.0+16` | 7 | Capi vivo: 5 humores, reações a tarefa concluída/criada e meta de leitura, carinho por toque longo, sono por inatividade e switch em Ajustes |
+| **`1.3.0+17`** | **8** | **coerência visual: cabeçalho editorial comum às 4 abas, barra de status única no claro/escuro, brilho de papel por área, humor em ícones e CTAs do Foco/Projetos mais claros** |
 
-Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4), [`screenshots/fase6/`](screenshots/fase6) e [`screenshots/fase7/`](screenshots/fase7) — incluindo o resumo do dia na barra, o editor com o teclado aberto e os humores do Capi.
+Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4), [`screenshots/fase6/`](screenshots/fase6), [`screenshots/fase7/`](screenshots/fase7) e [`screenshots/fase8/`](screenshots/fase8) — incluindo o resumo do dia na barra, o editor com o teclado aberto, os humores do Capi e as quatro abas com o cabeçalho novo.
 
 Cada versão publicada também fica commitada em [`apk/`](apk), com o SHA-256 no índice — dá para baixar direto do repositório sem passar pela release.
 
@@ -64,6 +65,7 @@ lib/
   core/db/                        Drift: schema, DAOs, migrações
   core/storage/                   canal nativo (tela ligada, armazenamento)
   core/theme/                     tokens de cor, tipografia, espaçamento
+  core/ui/                        cabeçalho editorial e brilho de papel compartilhados
   features/tasks/                 tarefas, cartão do dia, editor
   features/plan/                  projetos, caixa de entrada, revisão, home
   features/library/               estante, importação, detalhe, leitor, mapa
@@ -87,6 +89,7 @@ test/                             testes de DAO, notificações e Capi (51)
 - Projeto parado aparece **uma vez por dia** e só volta depois de 7 dias — o Capi pergunta, não cobra.
 - O **resumo do dia** vive numa notificação fixa (id 9000, silenciosa, sem som nem vibração): título "N tarefas para hoje"/"Tudo feito hoje ✓", corpo com atrasadas e "Leitura: X de Y páginas". Atualiza ~1 s depois de qualquer escrita no banco (tarefa, página, meta) e ao voltar para o app; sem serviço em segundo plano, depois de reiniciar o aparelho ele volta na próxima abertura.
 - O toque no resumo abre Tarefas; a ação **Anotar** abre a captura. O rodapé do editor de tarefa fica sempre acima do teclado.
+- A UI sai toda dos tokens: as abas compartilham `PageHeader` e `PageGlow`; subpáginas mantêm `AppBar` curta com voltar. Emoji não vira ícone de interface — humor da revisão usa `sentiment_*` do Material.
 - O **Capi reage** a eventos reais: concluir tarefa (olho em arco), criar tarefa (pensando), bater a meta no leitor (faíscas) e 4 min parado (sono com "z"). Toque longo faz carinho; toque curto ou voltar ao app acorda. O switch em Ajustes desliga as reações sem parar a respiração, e `disableAnimations` deixa a pose estática do humor atual.
 
 O plano detalhado, com custos, riscos e testes de aceitação, está em [`docs/plano/`](docs/plano).

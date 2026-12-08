@@ -19,6 +19,7 @@ Legenda: **[V]** verificado em fonte oficial · **[D]** decisão de engenharia �
 | `Fase-5-IA-Opcional.md` | Gemini opcional, com portão de decisão | pronto (cortável) |
 | `Fase-6-Release.md` | backup, acessibilidade, assinatura, 14 dias | pronto |
 | `Fase-7-Capi-Vivo.md` | rig 2D, olhar, reações e toque | pronto na `1.2.0+16`; fala na `1.2.1` |
+| `Fase-8-Coerencia-Visual.md` | cabeçalho, barra do sistema, brilho e ícones | pronto na `1.3.0+17` |
 | `Mascote-Capi.md` | identidade, estados, animação em Flutter | aprovado |
 
 ---
@@ -35,8 +36,9 @@ Legenda: **[V]** verificado em fonte oficial · **[D]** decisão de engenharia �
 | 5 | IA opcional | v0.5 | 1 semana | 3 e 4 |
 | 6 | Polimento + release | **v1.0** | 1 semana | todas |
 | 7 | Capi vivo (opcional) | **v1.2** | 3-5 dias | 6 |
+| 8 | Coerência visual (opcional) | **v1.3** | 1 dia | 6 |
 
-**Total: 9 a 11 semanas em tempo parcial** (≈ 2 meses e meio); a Fase 7 é opcional e soma 3-5 dias. A Fase 3 pode rodar em paralelo com a 2, mas a 4 só faz sentido depois que o leitor e a contagem de páginas existirem de verdade.
+**Total: 9 a 11 semanas em tempo parcial** (≈ 2 meses e meio); as fases 7 e 8 são opcionais e somam 4 a 6 dias. A Fase 3 pode rodar em paralelo com a 2, mas a 4 só faz sentido depois que o leitor e a contagem de páginas existirem de verdade.
 
 **Caminho crítico:** 0 → 1 → 2 → 4 → 6. Se o tempo apertar, a Fase 5 é a primeira a cair, e a 3 pode esperar. A Fase 7 é o polimento que transforma o mascote em companheiro animado — entra depois do v1.0, sem segurar o release.
 

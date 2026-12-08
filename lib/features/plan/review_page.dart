@@ -508,7 +508,14 @@ class _CloseStep extends StatelessWidget {
           children: [
             for (final entry in moodLabels.entries)
               ChoiceChip(
-                label: Text('${moodEmoji[entry.key]} ${entry.value}'),
+                label: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(moodIcon(entry.key), size: 16),
+                    const SizedBox(width: 5),
+                    Text(entry.value),
+                  ],
+                ),
                 selected: mood == entry.key,
                 onSelected: (_) => onMood(entry.key),
               ),
@@ -1146,7 +1153,7 @@ class _DoneStep extends StatelessWidget {
                   Text(
                     mood == null
                         ? 'Com o retrato salvo, ele não muda depois.'
-                        : 'Humor: ${moodEmoji[mood]} ${moodLabels[mood]}.',
+                        : 'Humor: ${moodLabels[mood]}.',
                     style: type.bodySmall?.copyWith(color: t.inkSoft),
                   ),
                 ],

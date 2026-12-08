@@ -110,7 +110,7 @@ class PlanHomeCard extends StatelessWidget {
             final mood = review?.mood;
             final moodText = mood == null
                 ? ''
-                : ' · ${moodEmoji[mood]} ${moodLabels[mood]}';
+                : ' · ${moodLabels[mood]}';
 
             return Padding(
               padding: const EdgeInsets.only(top: 14),
