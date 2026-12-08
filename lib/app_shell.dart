@@ -23,10 +23,12 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _index = 0;
   late final TaskDao _dao = TaskDao(widget.database);
   StreamSubscription<NotificationIntent>? _subscription;
+  StreamSubscription<Object?>? _updates;
+  Timer? _summaryDebounce;
 
   /// Impede que um toque duplo na ação abra duas folhas.
   bool _routing = false;
@@ -35,13 +37,33 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _subscription = NotificationService.instance.intents.listen(_handleIntent);
+    WidgetsBinding.instance.addObserver(this);
+    // Qualquer escrita (tarefa, página lida, meta) recompõe o resumo fixo.
+    _updates = widget.database.tableUpdates().listen((_) => _queueSummary());
     WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _summaryDebounce?.cancel();
+    _updates?.cancel();
     _subscription?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _queueSummary();
+  }
+
+  /// Junta as escritas em rajada (uma conclusão mexe em várias tabelas).
+  void _queueSummary() {
+    _summaryDebounce?.cancel();
+    _summaryDebounce = Timer(
+      const Duration(milliseconds: 900),
+      () => NotificationService.instance.refreshSummary(widget.database),
+    );
   }
 
   /// Pede permissão e reancora todos os lembretes a cada abertura.
@@ -51,6 +73,7 @@ class _AppShellState extends State<AppShell> {
     if (!mounted) return;
     await service.syncTasks(_dao);
     await service.scheduleBackupReminders();
+    await service.refreshSummary(widget.database);
     final launch = service.takeLaunchIntent();
     if (launch != null) await _handleIntent(launch);
   }
@@ -70,6 +93,8 @@ class _AppShellState extends State<AppShell> {
         case ShowCaptureIntent():
           setState(() => _index = 0);
           await showQuickCapture(context, dao: _dao);
+        case ShowTodayIntent():
+          setState(() => _index = 0);
         case OpenTaskIntent(:final taskId):
           final task = await _dao.taskById(taskId);
           if (!mounted) return;

@@ -6,6 +6,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../db/app_database.dart';
+import '../db/library_dao.dart';
 import '../db/task_dao.dart';
 
 /// Intenção disparada por uma notificação.
@@ -19,6 +20,11 @@ class ShowBackupIntent extends NotificationIntent {
 
 class ShowCaptureIntent extends NotificationIntent {
   const ShowCaptureIntent();
+}
+
+/// Toque no resumo do dia: abre a lista de tarefas.
+class ShowTodayIntent extends NotificationIntent {
+  const ShowTodayIntent();
 }
 
 class OpenTaskIntent extends NotificationIntent {
@@ -64,10 +70,84 @@ NotificationIntent? parseNotificationPayload(
   if (actionId == 'openBackup' || kind == 'backup') {
     return const ShowBackupIntent();
   }
+  if (kind == 'summary') {
+    return const ShowTodayIntent();
+  }
   if (kind == 'task' && parts.length > 1 && parts[1].isNotEmpty) {
     return OpenTaskIntent(parts[1]);
   }
   return null;
+}
+
+/// Id fixo do resumo do dia, fora da faixa das tarefas (1000..8999).
+const int dailySummaryId = 9000;
+
+/// Texto pronto do resumo diário.
+class DailySummary {
+  const DailySummary({required this.title, required this.body});
+
+  final String title;
+  final String body;
+}
+
+/// Panorama das tarefas para o resumo: pendentes e feitas hoje, atrasadas.
+({int pending, int done, int overdue}) taskCountsFor(
+  List<Task> tasks,
+  DateTime now,
+) {
+  final today = DateTime(now.year, now.month, now.day);
+  final tomorrow = DateTime(now.year, now.month, now.day + 1);
+  var pending = 0;
+  var done = 0;
+  var overdue = 0;
+  for (final task in tasks) {
+    final due = task.dueAt;
+    final completed = task.completedAt;
+    if (due != null && completed == null && due.isBefore(today)) {
+      overdue++;
+    }
+    if (due != null && !due.isBefore(today) && due.isBefore(tomorrow)) {
+      if (completed == null) {
+        pending++;
+      } else {
+        done++;
+      }
+    } else if (completed != null &&
+        !completed.isBefore(today) &&
+        completed.isBefore(tomorrow)) {
+      done++;
+    }
+  }
+  return (pending: pending, done: done, overdue: overdue);
+}
+
+/// Monta o texto do resumo diário. Função pura, testável sem o plugin.
+DailySummary summaryFor({
+  required int pending,
+  required int done,
+  required int overdue,
+  required int pagesRead,
+  required int goal,
+}) {
+  final String title;
+  if (pending > 0) {
+    title = pending == 1 ? '1 tarefa para hoje' : '$pending tarefas para hoje';
+  } else if (done > 0) {
+    title = 'Tudo feito hoje ✓';
+  } else {
+    title = 'Dia livre por aqui';
+  }
+
+  final met = goal > 0 && pagesRead >= goal;
+  final reading = goal > 0
+      ? 'Leitura: $pagesRead de $goal páginas'
+      : 'Leitura: $pagesRead ${pagesRead == 1 ? 'página' : 'páginas'}';
+  final body = [
+    if (overdue > 0) overdue == 1 ? '1 atrasada' : '$overdue atrasadas',
+    if (met) '$reading · meta batida' else reading,
+  ].join(' · ');
+
+  return DailySummary(title: title, body: body);
 }
 
 /// Notificações locais: lembretes de tarefa e backup mensal.
@@ -244,6 +324,75 @@ class NotificationService {
     }
   }
 
+  /// Mantém a notificação fixa com o dia de hoje: tarefas e leitura.
+  Future<void> refreshSummary(AppDatabase database) async {
+    if (!_ready) return;
+    try {
+      final library = LibraryDao(database);
+      if (!await library.summaryEnabled()) {
+        await cancelSummary();
+        return;
+      }
+      final now = DateTime.now();
+      final tasks = await TaskDao(database).allTasks();
+      final counts = taskCountsFor(tasks, now);
+      final pages = await library.pagesReadOn(now);
+      final goal = await library.dailyGoal();
+      final summary = summaryFor(
+        pending: counts.pending,
+        done: counts.done,
+        overdue: counts.overdue,
+        pagesRead: pages,
+        goal: goal,
+      );
+      await _plugin.show(
+        id: dailySummaryId,
+        title: summary.title,
+        body: summary.body,
+        payload: 'summary',
+        notificationDetails: _summaryDetails(),
+      );
+    } catch (error, stack) {
+      // Sem canal: o app continua sem o resumo.
+      debugPrint('[notificacoes] resumo: $error\n$stack');
+    }
+  }
+
+  Future<void> cancelSummary() async {
+    if (!_ready) return;
+    try {
+      await _plugin.cancel(id: dailySummaryId);
+    } catch (_) {
+      // Sem canal: nada a cancelar.
+    }
+  }
+
+  NotificationDetails _summaryDetails() => const NotificationDetails(
+    android: AndroidNotificationDetails(
+      'daily',
+      'Resumo do dia',
+      channelDescription: 'Tarefas de hoje e meta de leitura, sempre à mão.',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      ongoing: true,
+      autoCancel: false,
+      onlyAlertOnce: true,
+      showWhen: false,
+      silent: true,
+      playSound: false,
+      enableVibration: false,
+      category: AndroidNotificationCategory.status,
+      icon: 'ic_notification',
+      actions: [
+        AndroidNotificationAction(
+          'capture',
+          'Anotar',
+          showsUserInterface: true,
+          cancelNotification: false,
+        ),
+      ],
+    ),
+  );
   NotificationDetails _taskDetails() => const NotificationDetails(
     android: AndroidNotificationDetails(
       'reminders',

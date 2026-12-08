@@ -75,6 +75,13 @@ class AppDatabase extends _$AppDatabase {
         ),
         mode: InsertMode.insertOrIgnore,
       );
+      await into(appSettings).insert(
+        const AppSettingsCompanion(
+          key: Value('daily_summary'),
+          value: Value('true'),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
     },
   );
 

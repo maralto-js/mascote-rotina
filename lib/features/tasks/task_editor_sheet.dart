@@ -18,7 +18,16 @@ Future<Task?> showTaskEditor(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => TaskEditorSheet(dao: dao, task: task, projectId: projectId),
+    builder: (sheetContext) => AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      // Sobe a folha inteira quando o teclado aparece, em vez de deixar o
+      // teclado cobrir as opções e o botão de salvar.
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+      ),
+      child: TaskEditorSheet(dao: dao, task: task, projectId: projectId),
+    ),
   );
 }
 
@@ -189,7 +198,9 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     final now = DateTime.now();
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final footerBottom = 16 + (bottomInset > 0 ? bottomInset : safeBottom);
+    // O teclado é descontado pela folha (AnimatedPadding em showTaskEditor),
+    // então o rodapé só paga a borda segura.
+    final footerBottom = 12 + safeBottom;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final maxHeight = (screenHeight * 0.92 - bottomInset).clamp(
       260.0,

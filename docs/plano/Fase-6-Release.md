@@ -217,3 +217,18 @@ Medido com um `FrameTiming` temporário em build profile (removido antes do comm
 | Colisão de debug | APK de release não instala sobre build debug (assinaturas diferentes) — esperado; desinstalar antes |
 
 Ainda falta, e só o aparelho real responde: varredura do TalkBack e do Accessibility Scanner, 30 min de leitura medindo bateria, rolagem a 60 fps e os 14 dias de uso sem desativar notificação. O cadastro no Developer Console também fica pendente (é grátis, mas exige a conta).
+
+### Entregue em 1.1.0 — teclado no editor e resumo do dia
+
+| Item | Como ficou |
+|---|---|
+| Editor com teclado | a folha inteira sobe com `AnimatedPadding` em `showTaskEditor` (inset do teclado) e a altura máxima desconta o mesmo inset (`0,92 × tela − teclado`); o rodapé ficou com `12 + borda segura`, sem somar o inset duas vezes. "Adicionar tarefa" e as opções de Quando/Repetir ficam inteiros acima do teclado |
+| Resumo do dia | notificação fixa id **9000**, canal `daily` ("Resumo do dia"), importância padrão **silenciosa** (`silent`, `playSound: false`, `enableVibration: false`), `ongoing`, `autoCancel: false`, `onlyAlertOnce`, `showWhen: false`; ação "Anotar" abre a captura e o toque abre Tarefas |
+| Texto | título "N tarefas para hoje" / "1 tarefa para hoje" / "Tudo feito hoje ✓" / "Dia livre por aqui"; corpo "N atrasadas · Leitura: X de Y páginas" com "· meta batida" quando X ≥ Y. Função pura `summaryFor` + `taskCountsFor`, cobertas por teste |
+| Atualização | `AppShell` assina `database.tableUpdates()` com debounce de 900 ms e recompõe no bootstrap e no `resumed`; concluir tarefa, criar tarefa ou ler página atualiza o cartão em ~1 s |
+| Ajustes | `SwitchListTile` "Resumo do dia" no card Lembretes, preferência `daily_summary` (padrão ligado) com `InsertMode.insertOrIgnore` no `beforeOpen` (banco v4, sem migração) |
+| Privacidade/custo | sem serviço em segundo plano: a notificação só é reescrita com o app aberto; após reiniciar o aparelho ela volta na próxima abertura (nada inicia sozinho) |
+
+Verificado no emulador (API 36, release x86_64): teclado aberto com todas as opções e o botão visíveis; resumo no topo da gaveta com "2 tarefas para hoje / 1 atrasada · Leitura: 0 de 20 páginas"; concluir tarefa mudou para "1 tarefa para hoje" em ~4 s; alternar o switch em Ajustes remove/recria a notificação; "Anotar" abriu a captura; `flutter analyze` limpo e **43/43** testes.
+
+Builds: `armeabi-v7a` 26,0 MB · `arm64-v8a` 30,2 MB · `x86_64` 31,8 MB. APK publicado `apk/mascote-rotina-1.1.0.apk` (arm64-v8a, versionCode 2015), SHA-256 `1507965c16d56923cfc5a9175fcd19f92b1dc95b12fc9ba14a4f9cc03d3f6b8c`; `mapping.txt` em `~/keys/mapping-1.1.0.txt`; assinatura `fa29c839…c270c` (a mesma desde a 0.1.0).

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mascote_rotina/core/db/app_database.dart';
 import 'package:mascote_rotina/core/notifications/notification_service.dart';
 
 void main() {
@@ -52,5 +53,99 @@ void main() {
     final action = parseNotificationPayload('task:xyz', actionId: 'snooze10');
     expect(action, isA<SnoozeTaskIntent>());
     expect((action! as SnoozeTaskIntent).taskId, 'xyz');
+  });
+
+  group('resumo do dia', () {
+    test('título acompanha as tarefas de hoje', () {
+      DailySummary s(int pending, int done) => summaryFor(
+        pending: pending,
+        done: done,
+        overdue: 0,
+        pagesRead: 0,
+        goal: 20,
+      );
+      expect(s(0, 0).title, 'Dia livre por aqui');
+      expect(s(0, 3).title, 'Tudo feito hoje ✓');
+      expect(s(1, 0).title, '1 tarefa para hoje');
+      expect(s(4, 0).title, '4 tarefas para hoje');
+    });
+
+    test('corpo mostra leitura, atrasadas e meta batida', () {
+      final parcial = summaryFor(
+        pending: 1,
+        done: 0,
+        overdue: 0,
+        pagesRead: 7,
+        goal: 20,
+      );
+      expect(parcial.body, 'Leitura: 7 de 20 páginas');
+
+      final atrasada = summaryFor(
+        pending: 2,
+        done: 1,
+        overdue: 1,
+        pagesRead: 3,
+        goal: 20,
+      );
+      expect(atrasada.body, '1 atrasada · Leitura: 3 de 20 páginas');
+
+      final meta = summaryFor(
+        pending: 0,
+        done: 2,
+        overdue: 2,
+        pagesRead: 25,
+        goal: 20,
+      );
+      expect(
+        meta.body,
+        '2 atrasadas · Leitura: 25 de 20 páginas · meta batida',
+      );
+
+      final semMeta = summaryFor(
+        pending: 0,
+        done: 0,
+        overdue: 0,
+        pagesRead: 1,
+        goal: 0,
+      );
+      expect(semMeta.body, 'Leitura: 1 página');
+    });
+
+    test('conta pendentes, feitas e atrasadas de hoje', () {
+      final now = DateTime(2026, 3, 10, 15);
+      Task task(String id, {DateTime? due, DateTime? done}) => Task(
+        id: id,
+        title: id,
+        dueAt: due,
+        completedAt: done,
+        repeatKind: 'none',
+        bucket: 'active',
+        createdAt: now,
+        updatedAt: now,
+      );
+      final tasks = [
+        task('hoje', due: DateTime(2026, 3, 10, 20)),
+        task(
+          'hoje-feita',
+          due: DateTime(2026, 3, 10, 9),
+          done: DateTime(2026, 3, 10, 10),
+        ),
+        task('atrasada', due: DateTime(2026, 3, 8, 9)),
+        task('futura', due: DateTime(2026, 3, 12, 9)),
+        task(
+          'ontem-feira',
+          due: DateTime(2026, 3, 9, 9),
+          done: DateTime(2026, 3, 9, 10),
+        ),
+      ];
+      final counts = taskCountsFor(tasks, now);
+      expect(counts.pending, 1);
+      expect(counts.done, 1);
+      expect(counts.overdue, 1);
+    });
+
+    test('payload do resumo abre as tarefas', () {
+      expect(parseNotificationPayload('summary'), isA<ShowTodayIntent>());
+    });
   });
 }

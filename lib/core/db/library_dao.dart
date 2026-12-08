@@ -541,6 +541,15 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
     return value != 'false';
   }
 
+  /// A notificação fixa com o resumo do dia vem ligada por padrão.
+  Future<bool> summaryEnabled() async {
+    final value = await setting('daily_summary');
+    return value != 'false';
+  }
+
+  Future<void> setSummaryEnabled(bool enabled) =>
+      setSetting('daily_summary', enabled ? 'true' : 'false');
+
   static DateTime _dayOnly(DateTime value) =>
       DateTime(value.year, value.month, value.day);
 

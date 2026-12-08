@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/backup/backup_service.dart';
 import '../../core/db/app_database.dart';
+import '../../core/db/library_dao.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -20,6 +21,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   BackupInfo _info = BackupInfo.empty;
   bool _notifications = false;
+  bool _summary = true;
   bool _loading = true;
   bool _busy = false;
 
@@ -32,12 +34,26 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _load() async {
     final info = await BackupService.info();
     final notifications = await NotificationService.instance.areEnabled();
+    final summary = await LibraryDao(widget.database).summaryEnabled();
     if (!mounted) return;
     setState(() {
       _info = info;
       _notifications = notifications;
+      _summary = summary;
       _loading = false;
     });
+  }
+
+  Future<void> _setSummary(bool enabled) async {
+    await LibraryDao(widget.database).setSummaryEnabled(enabled);
+    if (!mounted) return;
+    setState(() => _summary = enabled);
+    if (enabled) {
+      await NotificationService.instance.refreshSummary(widget.database);
+    } else {
+      await NotificationService.instance.cancelSummary();
+    }
+    _snack(enabled ? 'Resumo do dia ligado.' : 'Resumo do dia desligado.');
   }
 
   Future<void> _allowNotifications() async {
@@ -351,6 +367,21 @@ class _SettingsPageState extends State<SettingsPage> {
                           label: const Text('Permitir notificações'),
                         ),
                       ],
+                      const SizedBox(height: 4),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _summary,
+                        onChanged: _notifications ? _setSummary : null,
+                        title: Text(
+                          'Resumo do dia',
+                          style: type.bodyMedium?.copyWith(color: t.ink),
+                        ),
+                        subtitle: Text(
+                          'Uma notificação fixa com as tarefas de hoje e a meta '
+                          'de leitura. Atualiza ao concluir e ao ler.',
+                          style: type.bodySmall?.copyWith(color: t.inkSoft),
+                        ),
+                      ),
                     ],
                   ),
                 ),
