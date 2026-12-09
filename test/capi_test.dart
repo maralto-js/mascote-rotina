@@ -174,4 +174,64 @@ void main() {
     expect(painter.joy, 0);
     expect(painter.rest, 0);
   });
+
+  testWidgets('sem moldura mantém o tamanho, o humor fixo e o rótulo', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: CapiPortrait(
+              size: 150,
+              framed: false,
+              animated: false,
+              mood: CapiMood.happy,
+              label: 'Capi, dia concluído',
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(CapiPortrait)), const Size(150, 150));
+    final paint = tester.widget<CustomPaint>(
+      find.descendant(
+        of: find.byType(CapiPortrait),
+        matching: find.byType(CustomPaint),
+      ),
+    );
+    expect((paint.painter! as CapiPainter).mood, CapiMood.happy);
+    expect(find.bySemanticsLabel('Capi, dia concluído'), findsOneWidget);
+    expect(find.byWidgetPredicate(_isMedallion), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('o medalhão circular só existe com moldura', (tester) async {
+    Widget build({required bool framed}) => MediaQuery(
+      data: const MediaQueryData(disableAnimations: true),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: CapiPortrait(size: 80, framed: framed, animated: false),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(build(framed: true));
+    expect(find.byWidgetPredicate(_isMedallion), findsOneWidget);
+
+    await tester.pumpWidget(build(framed: false));
+    expect(find.byWidgetPredicate(_isMedallion), findsNothing);
+  });
+}
+
+bool _isMedallion(Widget widget) {
+  if (widget is! Container) return false;
+  final decoration = widget.decoration;
+  return decoration is BoxDecoration && decoration.shape == BoxShape.circle;
 }

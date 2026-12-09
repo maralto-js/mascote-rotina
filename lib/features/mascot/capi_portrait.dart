@@ -6,28 +6,37 @@ import 'package:material_ui/material_ui.dart';
 import 'capi_mood.dart';
 import 'capi_painter.dart';
 
-/// Capi em vetor, como medalhão.
+/// Capi em vetor: o mesmo rosto em qualquer escala.
 ///
 /// Perfil inspirado nos emojis de capivara do Noto Emoji (Google) e do
 /// Twemoji (Twitter): cabeça longa e baixa, focinho rombudo, orelha pequena
 /// e olho alto. Paleta travada no documento do mascote: pelo #E3BE8F,
 /// focinho #F3DDBE, contorno #4A342A, lenço #2F6F6A.
 ///
+/// Com [framed] ele mora no medalhão circular; sem moldura aparece solto,
+/// para ocupar o cabeçalho de um card sem parecer um adesivo ampliado.
 /// Com [animated] ele respira, pisca e mexe a orelha; com [interactive],
 /// os olhos seguem o dedo, toque curto acorda e toque longo faz carinho.
-/// O humor vem de [CapiController], que o app alimenta nos eventos reais.
+/// O humor vem de [CapiController], que o app alimenta nos eventos reais;
+/// [mood] força uma expressão fixa sem mexer no controlador.
 class CapiPortrait extends StatefulWidget {
   const CapiPortrait({
     super.key,
     this.size = 96,
     this.animated = true,
     this.interactive = true,
+    this.framed = true,
+    this.mood,
     this.label,
   });
 
   final double size;
   final bool animated;
   final bool interactive;
+  final bool framed;
+
+  /// Expressão fixa; nulo deixa o controlador mandar.
+  final CapiMood? mood;
 
   /// Estado lido pelo TalkBack; sem ele, o Capi se apresenta.
   final String? label;
@@ -284,7 +293,7 @@ class _CapiPortraitState extends State<CapiPortrait>
   }
 
   String _label() {
-    final mood = switch (_mood.value) {
+    final mood = switch (widget.mood ?? _mood.value) {
       CapiMood.sleeping => 'Capi, cochilando',
       CapiMood.happy => 'Capi, feliz',
       CapiMood.thinking => 'Capi, pensando',
@@ -292,9 +301,7 @@ class _CapiPortraitState extends State<CapiPortrait>
       CapiMood.idle => 'Capi, a capivara',
     };
     return widget.label ??
-        (widget.interactive && _motion
-            ? '$mood. Toque para interagir.'
-            : mood);
+        (widget.interactive && _motion ? '$mood. Toque para interagir.' : mood);
   }
 
   @override
@@ -313,7 +320,7 @@ class _CapiPortraitState extends State<CapiPortrait>
         _mood,
       ]),
       builder: (context, child) {
-        final mood = _mood.value;
+        final mood = widget.mood ?? _mood.value;
         final phase = _breath.value * math.pi * 2;
         final drift = math.sin(phase);
         final look = _lookAnim.value;
@@ -335,37 +342,48 @@ class _CapiPortraitState extends State<CapiPortrait>
             ? (motion ? 0.5 + 0.5 * math.sin(phase).abs() : 1.0)
             : 0.0;
 
+        final art = CustomPaint(
+          painter: CapiPainter(
+            lookX: lookX,
+            lookY: lookY,
+            blink: _blink.value,
+            ear: _ear.value,
+            sway: motion ? math.sin(phase + 0.6) * 0.045 : 0,
+            tilt: lookX * 0.06 + drift * 0.008,
+            mood: mood,
+            rest: rest,
+            joy: joy,
+          ),
+          size: Size.square(widget.size),
+        );
+
+        final body = widget.framed
+            ? Container(
+                width: widget.size,
+                height: widget.size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFFBF6EE),
+                  border: Border.all(
+                    color: const Color(0xFF4A342A).withValues(alpha: 0.12),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: art,
+              )
+            : SizedBox(
+                width: widget.size,
+                height: widget.size,
+                // Os ombros são desenhados além da caixa de 100 × 100.
+                child: ClipRect(child: art),
+              );
+
         return Transform.translate(
           offset: Offset(0, -2.4 * hop),
           child: Transform.scale(
             scaleX: motion ? breathScale * (1 + 0.02 * hop) : 1,
             scaleY: motion ? breathScale * (1 - 0.02 * hop) : 1,
-            child: Container(
-              width: widget.size,
-              height: widget.size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFFFBF6EE),
-                border: Border.all(
-                  color: const Color(0xFF4A342A).withValues(alpha: 0.12),
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: CustomPaint(
-                painter: CapiPainter(
-                  lookX: lookX,
-                  lookY: lookY,
-                  blink: _blink.value,
-                  ear: _ear.value,
-                  sway: motion ? math.sin(phase + 0.6) * 0.045 : 0,
-                  tilt: lookX * 0.06 + drift * 0.008,
-                  mood: mood,
-                  rest: rest,
-                  joy: joy,
-                ),
-                size: Size.square(widget.size),
-              ),
-            ),
+            child: body,
           ),
         );
       },

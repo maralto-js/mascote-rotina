@@ -14,6 +14,7 @@ Future<Task?> showTaskEditor(
   required TaskDao dao,
   Task? task,
   String? projectId,
+  DateTime? initialDueAt,
 }) {
   return showModalBottomSheet<Task>(
     context: context,
@@ -27,7 +28,12 @@ Future<Task?> showTaskEditor(
       padding: EdgeInsets.only(
         bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
       ),
-      child: TaskEditorSheet(dao: dao, task: task, projectId: projectId),
+      child: TaskEditorSheet(
+        dao: dao,
+        task: task,
+        projectId: projectId,
+        initialDueAt: initialDueAt,
+      ),
     ),
   );
 }
@@ -38,6 +44,7 @@ class TaskEditorSheet extends StatefulWidget {
     required this.dao,
     this.task,
     this.projectId,
+    this.initialDueAt,
   });
 
   final TaskDao dao;
@@ -45,6 +52,10 @@ class TaskEditorSheet extends StatefulWidget {
 
   /// Projeto onde a tarefa nova nasce. Ignorado ao editar.
   final String? projectId;
+
+  /// Data de partida de uma tarefa nova (ex.: planejar amanhã). Ignorada ao
+  /// editar.
+  final DateTime? initialDueAt;
 
   @override
   State<TaskEditorSheet> createState() => _TaskEditorSheetState();
@@ -67,7 +78,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     final task = widget.task;
     _title = TextEditingController(text: task?.title ?? '');
     _notes = TextEditingController(text: task?.notes ?? '');
-    _dueAt = task?.dueAt;
+    _dueAt = task?.dueAt ?? (task == null ? widget.initialDueAt : null);
     _repeatKind = task?.repeatKind ?? 'none';
     _weekdays = (task?.repeatDays ?? '')
         .split(',')

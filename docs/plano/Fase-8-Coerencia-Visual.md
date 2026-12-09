@@ -2,7 +2,7 @@
 
 **Objetivo:** deixar as quatro abas com a mesma voz visual — mesmo cabeçalho, mesma barra do sistema, mesmo fundo de papel — sem trocar a identidade que já existia (creme, Fraunces, verde-lenço, âmbar).
 
-**Status:** entregue na `1.3.0+17` (08/12/2026). Nenhuma dependência nova; APK arm64 +528 bytes.
+**Status:** entregue na `1.3.0+17` (08/12/2026), seguida dos patches `1.3.1+18`, `1.3.2+19` e `1.4.0+20` (seções 7–9). Nenhuma dependência nova.
 
 ## 1. O que a auditoria encontrou
 
@@ -93,4 +93,27 @@ segunda conclusão no mesmo período não troca o texto, e a troca de abas
 mantém a posição da lista. Screenshot em [`screenshots/fase8/09-capi-fala.png`](../../screenshots/fase8/09-capi-fala.png).
 
 APK arm64-v8a: 30.428.921 bytes (versionCode 2019), SHA-256 `b12c02b3c0becb6a0bbceb5b5340a9d909b8f9e873569f6e683c58e5ac94d321`; `mapping.txt` em `~/keys/mapping-1.3.2.txt`.
+
+---
+
+## 9. `1.4.0+20` — o Capi vira cabeçalho
+
+A escala do mascote e o fecho do dia, tirados do mockup de referência (o gato
+rosa): o mesmo rosto em escalas diferentes, um acento por estado e uma decisão
+por tela. Sem dependência nova.
+
+| Item | Como ficou |
+|---|---|
+| Sem moldura | `CapiPortrait(framed: false)` desenha o Capi solto e recortado pela caixa, para escalas grandes; o medalhão circular continua nas escalas pequenas |
+| Humor fixo | `CapiPortrait(mood: ...)` força uma expressão sem tocar no `CapiController`; o dia fechado usa o rosto feliz |
+| Card do dia | o medalhão de 92 px virou retrato de 152 px (132 em telas estreitas) no canto do card, sangrando um pouco para fora; o texto termina antes do rosto e o número do dia subiu para 32 px |
+| Dia fechado | com todas as tarefas de hoje concluídas, o título vira "Tudo feito", a barra fica âmbar, o Capi aparece feliz e um único CTA abre o editor já preenchido com amanhã, 9 h |
+| Meta de leitura | ao bater a meta, o check vira o mesmo rosto feliz e o título sobe para a serifa; o play do livro continua sendo a única ação |
+| Estado vazio | o Capi do estado vazio também perdeu o medalhão, para manter a continuidade |
+| Planejar amanhã | `showTaskEditor(initialDueAt:)` abre a folha com a data preenchida; ignorado ao editar uma tarefa existente |
+| Movimento reduzido | o retrato continua estático com `disableAnimations` |
+
+Verificado no emulador (API 36): o retrato de 152 px sangra no canto sem encostar no texto; em 320 dp e fonte 150% o card cresce e o CTA quebra em duas linhas, sem corte; "Planejar amanhã" abre o editor com a data de amanhã já escolhida; claro e escuro mantêm o contraste do pelo sobre o card. Screenshots em [`screenshots/fase8/10-capi-hero.png`](../../screenshots/fase8/10-capi-hero.png) e [`11-dia-fechado.png`](../../screenshots/fase8/11-dia-fechado.png).
+
+APK arm64-v8a: 30.429.033 bytes (versionCode 2020), SHA-256 `4d2ada042c3184563d9bf704cdff1bafcef3261bb13ae9d576096819560bf7e6`; `mapping.txt` em `~/keys/mapping-1.4.0.txt`.
 

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/db/app_database.dart';
 import '../../core/db/library_dao.dart';
 import '../../core/theme/app_theme.dart';
+import '../mascot/capi_mood.dart';
+import '../mascot/capi_portrait.dart';
 import 'book_cover.dart';
 import 'book_detail_page.dart';
 import 'library_format.dart';
@@ -144,20 +146,29 @@ class ReadingHomeCard extends StatelessWidget {
                             children: [
                               Row(
                                 children: [
-                                  Icon(
-                                    done
-                                        ? Icons.check_circle_rounded
-                                        : Icons.local_fire_department_outlined,
-                                    size: 17,
-                                    color: done ? t.accent : t.amber,
-                                  ),
+                                  if (done)
+                                    const CapiPortrait(
+                                      size: 44,
+                                      framed: false,
+                                      interactive: false,
+                                      mood: CapiMood.happy,
+                                      label: 'Capi, meta de leitura batida',
+                                    )
+                                  else
+                                    Icon(
+                                      Icons.local_fire_department_outlined,
+                                      size: 17,
+                                      color: t.amber,
+                                    ),
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
                                       done
                                           ? 'Meta de hoje batida'
                                           : 'Meta de hoje',
-                                      style: type.labelLarge
+                                      style: (done
+                                              ? type.titleLarge
+                                              : type.labelLarge)
                                           ?.copyWith(color: t.ink),
                                     ),
                                   ),

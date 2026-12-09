@@ -98,7 +98,11 @@ class _TasksPageState extends State<TasksPage> {
                         ],
                       ),
                       const SizedBox(height: 20),
-                      _TodayCard(stats: stats, showMascot: tasks.isNotEmpty),
+                      _TodayCard(
+                        stats: stats,
+                        showMascot: tasks.isNotEmpty,
+                        onPlanTomorrow: _planTomorrow,
+                      ),
                       WeeklyFocusCard(database: widget.database),
                       const SizedBox(height: 14),
                       ReadingHomeCard(
@@ -321,6 +325,16 @@ class _TasksPageState extends State<TasksPage> {
 
   void _openEditor() => showTaskEditor(context, dao: _dao);
 
+  /// O dia fechado aponta para a frente: a primeira tarefa de amanhã.
+  void _planTomorrow() {
+    final now = DateTime.now();
+    showTaskEditor(
+      context,
+      dao: _dao,
+      initialDueAt: DateTime(now.year, now.month, now.day + 1, 9),
+    );
+  }
+
   /// Reancora os lembretes depois de concluir, excluir ou editar.
   void _syncNotifications() {
     unawaited(NotificationService.instance.syncTasks(_dao));
@@ -379,50 +393,71 @@ Duration _fadeLength(BuildContext context) =>
     : const Duration(milliseconds: 240);
 
 class _TodayCard extends StatelessWidget {
-  const _TodayCard({required this.stats, required this.showMascot});
+  const _TodayCard({
+    required this.stats,
+    required this.showMascot,
+    required this.onPlanTomorrow,
+  });
 
   final _DayStats stats;
   final bool showMascot;
+  final VoidCallback onPlanTomorrow;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final type = context.type;
     final empty = stats.totalToday == 0;
+    final closed = !empty && stats.doneToday == stats.totalToday;
 
     final headline = empty
         ? 'Dia livre'
+        : closed
+        ? 'Tudo feito'
         : '${stats.doneToday} de ${stats.totalToday}';
-    final caption = empty ? 'nada marcado para hoje' : 'concluídas hoje';
+    final caption = empty
+        ? 'nada marcado para hoje'
+        : closed
+        ? '${stats.doneToday} de ${stats.totalToday} · concluídas hoje'
+        : 'concluídas hoje';
     final support = empty
         ? 'Aproveite o dia.'
         : stats.overdue > 0
         ? '${stats.overdue} ${stats.overdue == 1 ? 'atrasada' : 'atrasadas'}'
         : stats.pending > 0
         ? '${stats.pending} ${stats.pending == 1 ? 'pendente' : 'pendentes'} no total'
+        : closed
+        ? 'Dia fechado. Amanhã tem mais.'
         : 'Tudo concluído';
 
     return Semantics(
       label: empty
           ? 'Dia livre, nada marcado para hoje'
+          : closed
+          ? 'Dia concluído: ${stats.doneToday} de ${stats.totalToday} '
+                'concluídas hoje.'
           : '${stats.doneToday} de ${stats.totalToday} concluídas hoje. '
                 '${stats.pending} pendentes no total.',
-      child: Container(
-        decoration: BoxDecoration(
-          color: t.accentSoft,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: t.accent.withValues(alpha: 0.18)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final heroSize = constraints.maxWidth < 320 ? 132.0 : 152.0;
+          // O texto termina antes do rosto, não embaixo dele.
+          final inset = showMascot ? heroSize * 0.7 : 0.0;
+
+          return Container(
+            decoration: BoxDecoration(
+              color: t.accentSoft,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: t.accent.withValues(alpha: 0.18)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                  child: Padding(
+                    padding: EdgeInsets.only(right: inset),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -437,7 +472,13 @@ class _TodayCard extends StatelessWidget {
                         Text(
                           headline,
                           style: tabular(
-                            type.headlineMedium?.copyWith(color: t.ink),
+                            closed
+                                ? (type.headlineMedium?.copyWith(color: t.ink))
+                                : (type.displaySmall?.copyWith(
+                                    fontSize: 32,
+                                    height: 1.05,
+                                    color: t.ink,
+                                  )),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -445,66 +486,118 @@ class _TodayCard extends StatelessWidget {
                           caption,
                           style: type.bodySmall?.copyWith(color: t.inkSoft),
                         ),
+                        const SizedBox(height: 14),
+                        if (!empty) ...[
+                          _ProgressBar(
+                            value: stats.progress,
+                            color: closed ? t.amber : t.accent,
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        AnimatedSize(
+                          duration: _fadeLength(context),
+                          alignment: Alignment.centerLeft,
+                          // Largura cheia: o balão entra sem ser recortado
+                          // enquanto a altura anima da linha de apoio para o
+                          // cartão de fala.
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ListenableBuilder(
+                              listenable: CapiController.instance,
+                              builder: (context, _) {
+                                final line = CapiController.instance.line;
+                                return AnimatedSwitcher(
+                                  duration: _fadeLength(context),
+                                  switchInCurve: Curves.easeOut,
+                                  switchOutCurve: Curves.easeIn,
+                                  layoutBuilder:
+                                      (currentChild, previousChildren) => Stack(
+                                        alignment: Alignment.centerLeft,
+                                        children: [
+                                          ...previousChildren,
+                                          ?currentChild,
+                                        ],
+                                      ),
+                                  child: line == null
+                                      ? Text(
+                                          support,
+                                          key: ValueKey('apoio:$support'),
+                                          style: type.bodySmall?.copyWith(
+                                            color: stats.overdue > 0
+                                                ? t.danger
+                                                : t.inkSoft,
+                                            fontVariations: const [
+                                              FontVariation('wght', 600),
+                                            ],
+                                          ),
+                                        )
+                                      : CapiSpeechBubble(
+                                          key: ValueKey('fala:$line'),
+                                          text: line,
+                                        ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        if (closed) ...[
+                          const SizedBox(height: 12),
+                          _PlanTomorrowButton(onTap: onPlanTomorrow),
+                        ],
                       ],
                     ),
                   ),
-                  if (showMascot) ...[
-                    const SizedBox(width: 12),
-                    CapiPortrait(
-                      size: 92,
-                      label: empty
-                          ? 'Capi, seu dia está livre'
+                ),
+                if (showMascot)
+                  Positioned(
+                    right: -heroSize * 0.06,
+                    bottom: -heroSize * 0.06,
+                    child: CapiPortrait(
+                      size: heroSize,
+                      framed: false,
+                      mood: closed ? CapiMood.happy : null,
+                      label: closed
+                          ? 'Capi, dia concluído'
                           : 'Capi, ${stats.doneToday} de '
                                 '${stats.totalToday} concluídas hoje',
                     ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 14),
-              if (!empty) ...[
-                _ProgressBar(value: stats.progress),
-                const SizedBox(height: 10),
-              ],
-              AnimatedSize(
-                duration: _fadeLength(context),
-                alignment: Alignment.centerLeft,
-                // Largura cheia: o balão entra sem ser recortado enquanto a
-                // altura anima da linha de apoio para o cartão de fala.
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ListenableBuilder(
-                    listenable: CapiController.instance,
-                    builder: (context, _) {
-                      final line = CapiController.instance.line;
-                      return AnimatedSwitcher(
-                        duration: _fadeLength(context),
-                        switchInCurve: Curves.easeOut,
-                        switchOutCurve: Curves.easeIn,
-                        layoutBuilder: (currentChild, previousChildren) =>
-                            Stack(
-                              alignment: Alignment.centerLeft,
-                              children: [...previousChildren, ?currentChild],
-                            ),
-                        child: line == null
-                            ? Text(
-                                support,
-                                key: ValueKey('apoio:$support'),
-                                style: type.bodySmall?.copyWith(
-                                  color: stats.overdue > 0
-                                      ? t.danger
-                                      : t.inkSoft,
-                                  fontVariations: const [
-                                    FontVariation('wght', 600),
-                                  ],
-                                ),
-                              )
-                            : CapiSpeechBubble(
-                                key: ValueKey('fala:$line'),
-                                text: line,
-                              ),
-                      );
-                    },
                   ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Um CTA só no fim do dia; largura do texto acompanha a fonte do sistema.
+class _PlanTomorrowButton extends StatelessWidget {
+  const _PlanTomorrowButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final type = context.type;
+
+    return Material(
+      color: t.accent,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          child: Row(
+            children: [
+              Icon(Icons.edit_calendar_rounded, size: 18, color: t.onAccent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Planejar amanhã',
+                  style: type.labelLarge?.copyWith(color: t.onAccent),
                 ),
               ),
             ],
@@ -516,9 +609,10 @@ class _TodayCard extends StatelessWidget {
 }
 
 class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.value});
+  const _ProgressBar({required this.value, this.color});
 
   final double value;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -539,7 +633,7 @@ class _ProgressBar extends StatelessWidget {
             value: animated,
             minHeight: 6,
             backgroundColor: t.surface.withValues(alpha: 0.66),
-            color: t.accent,
+            color: color ?? t.accent,
           ),
         );
       },
@@ -673,7 +767,7 @@ class _EmptyState extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const CapiPortrait(size: 128),
+          const CapiPortrait(size: 136, framed: false),
           const SizedBox(height: 18),
           Text(
             'Nada marcado por aqui.',
