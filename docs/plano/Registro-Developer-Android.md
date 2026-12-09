@@ -1,42 +1,56 @@
 # Registro no Android Developer Console
 
-**Por que agora:** desde 30/09/2026 o Android exige verificação de desenvolvedor
-para instalar apps em aparelhos certificados, começando por Brasil, Indonésia,
-Singapura e Tailândia nas lojas participantes; em 2027 a exigência vale para
-todos os apps. O aparelho do projeto é um G17 no Brasil — o alvo exato da
-primeira onda.
+**Revisado em 09/12/2026** contra a documentação oficial (as páginas indicam
+"last updated" entre junho e novembro de 2026). O que mudou em relação à
+primeira versão deste documento está marcado com **atualizado**.
 
-Fontes oficiais (consultadas em 09/12/2026):
+## Linha do tempo (o que já vale e o que ainda vem)
+
+| Data | O que acontece |
+|---|---|
+| 30/09/2026 | entra em vigor para apps instalados pelas **lojas participantes** no Brasil, Indonésia, Singapura e Tailândia. Pacote não registrado deixa de instalar **por essas lojas** |
+| agosto/2026 | "advanced flow" disponível: o usuário libera uma vez a instalação de apps de desenvolvedores não verificados, com espera de 24 h e biometria/PIN |
+| 2027 | exigência global, incluindo instalação fora de loja |
+
+**Atualizado:** o prazo de 30/09/2026 não bloqueia download direto nem loja fora
+da lista. Instalação por `adb` continua livre, sempre, sem registro e sem espera.
+O risco real é a onda global de 2027 e a atualização de um app não registrado
+pelo gerenciador de arquivos quando o advanced flow estiver desligado.
+
+Vale para aparelhos certificados com **Android 8 (API 26) ou superior**, entregue
+via Google Play Services.
+
+Fontes (consultadas em 09/12/2026):
 
 - <https://developer.android.com/developer-verification>
-- <https://developer.android.com/developer-verification/guides/limited-distribution>
 - <https://developer.android.com/developer-verification/guides/android-developer-console>
+- <https://developer.android.com/developer-verification/guides/limited-distribution>
 - <https://developer.android.com/developer-verification/guides/faq>
 
 ## O que muda na prática para este app
 
-| Situação | Hoje | 2027 |
+| Situação | Hoje (dez/2026) | 2027 |
 |---|---|---|
-| `adb install` | funciona sempre, sem registro | idem (o Google mantém ADB fora da verificação) |
-| Instalar o APK pelo gerenciador de arquivos | funciona (a exigência de 30/09 vale para as lojas participantes) | exige pacote registrado ou o "fluxo avançado" do usuário |
-| Loja alternativa | depende da loja | mesma regra |
+| `adb install` | funciona sempre, sem registro | idem |
+| Instalar o APK pelo gerenciador de arquivos | funciona; se um dia pedir, é o advanced flow | exige pacote registrado (ou advanced flow) |
+| Loja participante | exige registro desde 30/09/2026 | mesma regra, no mundo todo |
 
-Conclusão: nada quebra hoje; registrar o nome do pacote agora evita um bloqueio
-silencioso quando o G17 receber a atualização global.
+Conclusão: nada quebra hoje no G17; registrar o pacote agora evita o bloqueio
+da onda global e transforma o "Install Anyway" em instalação normal.
 
 ## Caminho recomendado: conta de distribuição limitada
-
-É o encaixe exato de "app pessoal, um aparelho, custo zero":
 
 | Item | Conta limitada | Conta completa |
 |---|---|---|
 | Preço | **grátis** | US$ 25 uma vez |
 | Documento de identidade | **não pede** | pede |
-| Limite | 50 aparelhos autorizados por QR/link | sem limite |
+| Limite | **50 aparelhos** autorizados por QR/link | sem limite |
 | Registro do pacote | sim | sim |
+| Conversão | pode virar completa depois | não volta para limitada |
 
-Precisa de: conta Google, verificação em duas etapas ligada, perfil de pagamentos
-do Google vinculado (só para nome/endereço legal) e um e-mail de contato.
+Precisa de: conta Google, **verificação em duas etapas ligada**, **perfil de
+pagamentos do Google** vinculado (só para nome/endereço legal) e um e-mail de
+contato. Nada de documento do governo.
 
 ## O que já está pronto neste repositório
 
@@ -56,36 +70,55 @@ $ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs \
 ```
 
 **A keystore é a identidade.** Perdê-la significa não poder registrar (nem
-atualizar) o pacote; por isso ela vive fora do git e com cópia.
+atualizar) o pacote; não há recuperação de chave perdida.
 
 ## Passo a passo (só você pode fazer)
 
-1. Entrar em <https://android.google.com/developerconsole> com a conta Google
-   que vai ser a dona do app.
-2. Criar a conta **Limited distribution** (grátis) e aceitar os termos.
+1. Entrar em <https://android.google.com/developerconsole/developers> com a
+   conta Google que vai ser a dona do app.
+2. Criar a conta **Limited distribution** (grátis) e aceitar os termos. A
+   verificação em duas etapas e o perfil de pagamentos precisam estar ativos
+   antes; o console não deixa seguir sem eles.
 3. Em **Packages**, cadastrar `br.maraltinho.mascote_rotina` e colar o SHA-256
-   acima. O status fica *In review*.
-4. Prova de posse: o console gera um trecho para colocar na pasta de assets do
-   APK; gerar um APK assinado com ele e enviar. Neste projeto:
+   acima. O status fica ***In review***.
+4. **Prova de posse:** o console fornece um trecho (arquivo de desafio) e o nome
+   exato que ele deve ter dentro de `assets/` do APK. No projeto:
    ```bash
    mkdir -p android/app/src/main/assets
-   # salvar o arquivo do desafio dentro dessa pasta, com o nome indicado
+   # salvar o arquivo do desafio nessa pasta, com o nome que o console indicou
    flutter build apk --release --target-platform android-arm64
-   # subir build/app/outputs/flutter-apk/app-release.apk no console
-   rm -rf android/app/src/main/assets   # não deixar o desafio no app final
    ```
-5. Autorizar o G17 (QR ou link) na conta limitada.
-6. Guardar o e-mail de confirmação em `~/keys/` e anotar a data no README da
+   Subir esse APK no console (ele é assinado com a mesma chave do SHA-256
+   cadastrado). O status vira ***Registered*** e chega um e-mail de confirmação.
+5. **Limpar o desafio do app final:** apagar o arquivo de `assets/` e gerar o
+   APK normal de novo. O `apk/` do repositório continua sem nada de registro.
+6. Autorizar o G17 pelo handshake de **QR code ou link** (o aparelho pede
+   consentimento; é o que conta como um dos 50 dispositivos).
+7. Guardar o e-mail de confirmação em `~/keys/` e anotar a data no README da
    versão.
 
 Depois do registro, a atualização continua sendo `adb install -r` ou o APK
 copiado — nenhuma etapa muda no dia a dia.
 
+**Atualizado:** o prazo de 24 h e a confirmação por biometria são do *advanced
+flow* (instalar app de quem não registrou), não do registro. O console também
+oferece a **Android Developer Console API** (com OAuth seu) e a **Developer ID
+Status API** para automatizar cadastro e consulta; a criação da conta e os
+termos continuam sendo atos seus, no navegador.
+
+## Se preferir não registrar
+
+O G17 pode ligar o **advanced flow**: opções de desenvolvedor → confirmação de
+que ninguém está te guiando → reiniciar → esperar 24 h → biometria/PIN. Depois
+disso, instalar e atualizar apps não registrados volta a funcionar por 7 dias ou
+indefinidamente, com aviso de "desenvolvedor não verificado". `adb` não precisa
+disso. É o plano B; registrar é melhor porque não expira e não pede espera.
+
 ## O que este repositório não faz
 
-- Não cria a conta, não aceita termos e não faz a verificação em duas etapas: é
-  identidade e login seus, e o console não tem API pública sem OAuth seu.
-- Não publica na Play Store: a conta de distribuição limitada não publica, e a
-  Play cobra US$ 25 — o que contraria a regra de custo zero do projeto.
-- Não liga o "fluxo avançado" do aparelho: é um ajuste do G17, com espera de
-  24 h, e só faz sentido se o pacote continuar sem registro.
+- Não cria a conta, não aceita termos, não liga 2FA e não mexe no perfil de
+  pagamentos: é identidade e login seus, e o console não tem API pública sem
+  OAuth seu.
+- Não publica na Play Store: a conta limitada não publica, e a Play cobra US$ 25
+  — o que contraria a regra de custo zero do projeto.
+- Não liga o advanced flow do aparelho: é ajuste do G17, com espera de 24 h.
