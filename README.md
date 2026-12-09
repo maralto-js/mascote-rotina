@@ -22,7 +22,8 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 | `1.3.0+17` | 8 | coerência visual: cabeçalho editorial comum às 4 abas, barra de status única no claro/escuro, brilho de papel por área, humor em ícones e CTAs do Foco/Projetos mais claros |
 | `1.3.1+18` | 8 | ícone do app com o Capi (legado + adaptativo) e resumo do dia que sobrevive ao "Limpar tudo" |
 | `1.3.2+19` | 8 | balão de fala do Capi (uma fala espontânea por período, sem TTS) e cross-fade de 180 ms na troca de abas |
-| **`1.4.0+20`** | **8** | **Capi no cabeçalho: retrato grande no card do dia, "tudo feito" com um CTA para amanhã e meta de leitura com o mesmo rosto** |
+| `1.4.0+20` | 8 | Capi no cabeçalho: retrato grande no card do dia, "tudo feito" com um CTA para amanhã e meta de leitura com o mesmo rosto |
+| **`1.5.0+21`** | **9** | **atalhos `1`–`4` na triagem, `allowBackup=false`, release sem keystore falha de propósito, política de privacidade e auditoria do APK** |
 
 Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4), [`screenshots/fase6/`](screenshots/fase6), [`screenshots/fase7/`](screenshots/fase7) e [`screenshots/fase8/`](screenshots/fase8) — incluindo o resumo do dia na barra, o balão de fala do Capi, o Capi em escala hero, o dia fechado, a meta de leitura batida, o editor com o teclado aberto, os humores do Capi e as quatro abas com o cabeçalho novo.
 
@@ -77,7 +78,7 @@ android/app/src/main/kotlin/      canal `mascote/storage` e keep-screen-on
 design/                            arte-fonte do ícone (Capi em 1024 px)
 tool/                              scripts de build (ícones do Android)
 docs/plano/                       plano completo, fase por fase, e decisões
-test/                             testes de DAO, notificações e Capi (58)
+test/                             testes de DAO, notificações, Capi e atalhos (61)
 ```
 
 ## Decisões que valem lembrar
@@ -98,3 +99,9 @@ test/                             testes de DAO, notificações e Capi (58)
 - O **Capi reage** a eventos reais: concluir tarefa (olho em arco), criar tarefa (pensando), bater a meta no leitor (faíscas) e 4 min parado (sono com "z"). Toque longo faz carinho; toque curto ou voltar ao app acorda. O switch em Ajustes desliga as reações sem parar a respiração, e `disableAnimations` deixa a pose estática do humor atual.
 
 O plano detalhado, com custos, riscos e testes de aceitação, está em [`docs/plano/`](docs/plano).
+
+## Privacidade e distribuição
+
+- O que fica no aparelho, cada permissão com o motivo, backup e exclusão: [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md).
+- Registro do pacote na verificação de desenvolvedor do Android (conta limitada, gratuita): [`docs/plano/Registro-Developer-Android.md`](docs/plano/Registro-Developer-Android.md).
+- Desde a `1.5.0` o backup automático do Android está desligado (`allowBackup="false"`): o banco não vai para o Google Drive e a troca de aparelho é pelo backup exportado em Ajustes.

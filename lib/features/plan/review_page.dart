@@ -670,7 +670,16 @@ class _EmptyStep extends StatelessWidget {
       stream: dao.watchInbox(),
       builder: (context, snapshot) {
         final items = snapshot.data ?? const <Task>[];
-        return Column(
+        final first = items.isEmpty ? null : items.first;
+        final onChoice = first == null
+            ? null
+            : (TriageChoice choice) => switch (choice) {
+                TriageChoice.project => onProject(first),
+                TriageChoice.task => onTriage(first, 'task'),
+                TriageChoice.someday => onTriage(first, 'someday'),
+                TriageChoice.trash => onTrash(first),
+              };
+        final list = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
@@ -729,6 +738,7 @@ class _EmptyStep extends StatelessWidget {
               ],
           ],
         );
+        return TriageShortcutScope(onChoice: onChoice, child: list);
       },
     );
   }

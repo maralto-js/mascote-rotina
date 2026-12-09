@@ -1,6 +1,82 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+
+/// As quatro decisões de triagem, na ordem em que aparecem na tela.
+enum TriageChoice { project, task, someday, trash }
+
+/// Tecla `1`–`4` (ou do teclado numérico) que corresponde a cada decisão.
+///
+/// Null quando a tecla não é um atalho de triagem.
+TriageChoice? triageChoiceFor(LogicalKeyboardKey key) {
+  if (key == LogicalKeyboardKey.digit1 || key == LogicalKeyboardKey.numpad1) {
+    return TriageChoice.project;
+  }
+  if (key == LogicalKeyboardKey.digit2 || key == LogicalKeyboardKey.numpad2) {
+    return TriageChoice.task;
+  }
+  if (key == LogicalKeyboardKey.digit3 || key == LogicalKeyboardKey.numpad3) {
+    return TriageChoice.someday;
+  }
+  if (key == LogicalKeyboardKey.digit4 || key == LogicalKeyboardKey.numpad4) {
+    return TriageChoice.trash;
+  }
+  return null;
+}
+
+/// Liga as teclas `1`–`4` às decisões de triagem do item do topo.
+///
+/// É conveniência para quem usa teclado físico (tablet, desktop ou celular com
+/// teclado): o toque continua sendo o caminho principal. Sem decisões, o filho
+/// não ganha foco nenhum.
+class TriageShortcutScope extends StatelessWidget {
+  const TriageShortcutScope({
+    super.key,
+    required this.onChoice,
+    required this.child,
+  });
+
+  final ValueChanged<TriageChoice>? onChoice;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final onChoice = this.onChoice;
+    if (onChoice == null) return child;
+
+    final bindings = <ShortcutActivator, VoidCallback>{};
+    for (final choice in TriageChoice.values) {
+      for (final key in _keysFor(choice)) {
+        bindings[SingleActivator(key)] = () => onChoice(choice);
+      }
+    }
+
+    return CallbackShortcuts(
+      bindings: bindings,
+      child: Focus(autofocus: true, child: child),
+    );
+  }
+
+  Iterable<LogicalKeyboardKey> _keysFor(TriageChoice choice) => switch (choice) {
+    TriageChoice.project => const [
+      LogicalKeyboardKey.digit1,
+      LogicalKeyboardKey.numpad1,
+    ],
+    TriageChoice.task => const [
+      LogicalKeyboardKey.digit2,
+      LogicalKeyboardKey.numpad2,
+    ],
+    TriageChoice.someday => const [
+      LogicalKeyboardKey.digit3,
+      LogicalKeyboardKey.numpad3,
+    ],
+    TriageChoice.trash => const [
+      LogicalKeyboardKey.digit4,
+      LogicalKeyboardKey.numpad4,
+    ],
+  };
+}
 
 /// As quatro decisões de triagem de um item da caixa de entrada.
 class TriageActions extends StatelessWidget {

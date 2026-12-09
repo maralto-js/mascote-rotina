@@ -56,8 +56,17 @@ class _InboxPageState extends State<InboxPage> {
             builder: (context, somedaySnapshot) {
               final someday = somedaySnapshot.data ?? const <Task>[];
               final now = DateTime.now();
+              final first = inbox.isEmpty ? null : inbox.first;
+              final onChoice = first == null
+                  ? null
+                  : (TriageChoice choice) => switch (choice) {
+                      TriageChoice.project => _triageToProject(first),
+                      TriageChoice.task => _triage(first, 'task'),
+                      TriageChoice.someday => _triage(first, 'someday'),
+                      TriageChoice.trash => _trash(first),
+                    };
 
-              return ListView(
+              final list = ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
                 children: [
                   Text(
@@ -111,6 +120,7 @@ class _InboxPageState extends State<InboxPage> {
                   ],
                 ],
               );
+              return TriageShortcutScope(onChoice: onChoice, child: list);
             },
           );
         },

@@ -56,6 +56,22 @@ android {
     }
 }
 
+// Um release sem key.properties sairia assinado com a chave de debug: o APK
+// instala, mas não atualiza o app de verdade e quebra a cadeia de confiança.
+// Falhar aqui é melhor do que descobrir depois de publicar.
+tasks.whenTaskAdded {
+    if (name == "validateSigningRelease") {
+        doFirst {
+            if (!keystorePropertiesFile.exists()) {
+                throw GradleException(
+                    "android/key.properties ausente: restaure a keystore " +
+                        "(~/keys) antes de gerar um APK de release."
+                )
+            }
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
