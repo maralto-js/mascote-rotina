@@ -20,6 +20,9 @@ Legenda: **[V]** verificado em fonte oficial · **[D]** decisão de engenharia �
 | `Fase-6-Release.md` | backup, acessibilidade, assinatura, 14 dias | pronto |
 | `Fase-7-Capi-Vivo.md` | rig 2D, olhar, reações e toque | pronto na `1.2.0+16`; fala na `1.2.1` |
 | `Fase-8-Coerencia-Visual.md` | cabeçalho, barra do sistema, brilho e ícones | pronto na `1.3.0+17` |
+| `Fase-9-Polimento-e-Auditoria.md` | atalhos de triagem, auditoria de segurança, otimização e registro do pacote | pronto na `1.5.0+21` |
+| `Registro-Developer-Android.md` | verificação de desenvolvedor do Android (conta limitada, gratuita) | passo a passo pronto; falta a conta |
+| `../PRIVACIDADE.md` | o que fica no aparelho, permissões e backup | pronto na `1.5.0+21` |
 | `Mascote-Capi.md` | identidade, estados, animação em Flutter | aprovado |
 
 ---
@@ -37,6 +40,7 @@ Legenda: **[V]** verificado em fonte oficial · **[D]** decisão de engenharia �
 | 6 | Polimento + release | **v1.0** | 1 semana | todas |
 | 7 | Capi vivo (opcional) | **v1.2** | 3-5 dias | 6 |
 | 8 | Coerência visual (opcional) | **v1.3** | 1 dia | 6 |
+| 9 | Polimento, auditoria e registro (opcional) | **v1.5** | 1 dia | 6 |
 
 **Total: 9 a 11 semanas em tempo parcial** (≈ 2 meses e meio); as fases 7 e 8 são opcionais e somam 4 a 6 dias. A Fase 3 pode rodar em paralelo com a 2, mas a 4 só faz sentido depois que o leitor e a contagem de páginas existirem de verdade.
 
@@ -192,10 +196,11 @@ Itens conscientemente deixados fora das fases e que entram no polimento, sem blo
 | Item | Origem | Por que ficou fora | Onde entra |
 |---|---|---|---|
 | Adiar tarefa **com alarme** (o adiamento de data já existe) | Fase 1 | entregue em 0.6.0: ação "Adiar 10 min" na notificação reagenda a tarefa e o alarme | feito |
-| **Captura pela ação da notificação** ("Anotar" direto da gaveta) | Fase 1/3 | depende do mesmo pacote de notificações | polimento |
-| Atalhos de teclado `1`–`4` na triagem da revisão | Fase 3 | a triagem por toque cobre o caso; teclado é conveniência | polimento |
+| **Captura pela ação da notificação** ("Anotar" direto da gaveta) | Fase 1/3 | entregue em 0.6.0: a ação `capture` abre a captura rápida | feito |
+| Atalhos de teclado `1`–`4` na triagem da revisão | Fase 3 | entregue em 1.5.0: tecla física decide o item do topo, na caixa e na revisão; o toque continua sendo o caminho principal | feito |
 | Widget de tela inicial (M5 opcional) | Fase 3 | dependência extra e licença a conferir; conveniência | polimento |
 | Lembrete mensal de backup | Fase 6 | entregue com as notificações agendadas (0.6.0) | feito |
+| Verificação de desenvolvedor do Android | Fase 9 | exige conta Google e 2FA; passo a passo em `Registro-Developer-Android.md` | ação sua |
 
 Regra: nada desta lista vira bloqueio de release. Se um item for feito, sai daqui e entra no README da versão.
 
