@@ -113,7 +113,7 @@ por tela. Sem dependência nova.
 | Planejar amanhã | `showTaskEditor(initialDueAt:)` abre a folha com a data preenchida; ignorado ao editar uma tarefa existente |
 | Movimento reduzido | o retrato continua estático com `disableAnimations` |
 
-Verificado no emulador (API 36): o retrato de 152 px sangra no canto sem encostar no texto; em 320 dp e fonte 150% o card cresce e o CTA quebra em duas linhas, sem corte; "Planejar amanhã" abre o editor com a data de amanhã já escolhida; claro e escuro mantêm o contraste do pelo sobre o card. Screenshots em [`screenshots/fase8/10-capi-hero.png`](../../screenshots/fase8/10-capi-hero.png) e [`11-dia-fechado.png`](../../screenshots/fase8/11-dia-fechado.png).
+Verificado no emulador (API 36): o retrato de 152 px sangra no canto sem encostar no texto; em 320 dp e fonte 150% o card cresce e o CTA quebra em duas linhas, sem corte; "Planejar amanhã" abre o editor com a data de amanhã já escolhida; claro e escuro mantêm o contraste do pelo sobre o card. A meta de leitura batida foi conferida com um livro de teste no banco (meta 1, duas páginas lidas): o check deixou de existir e o mesmo rosto feliz ocupa o lugar, com a barra âmbar cheia nos dois temas. Screenshots em [`screenshots/fase8/10-capi-hero.png`](../../screenshots/fase8/10-capi-hero.png), [`11-dia-fechado.png`](../../screenshots/fase8/11-dia-fechado.png) e [`12-meta-batida.png`](../../screenshots/fase8/12-meta-batida.png).
 
 APK arm64-v8a: 30.429.033 bytes (versionCode 2020), SHA-256 `4d2ada042c3184563d9bf704cdff1bafcef3261bb13ae9d576096819560bf7e6`; `mapping.txt` em `~/keys/mapping-1.4.0.txt`.
 

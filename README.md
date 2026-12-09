@@ -24,7 +24,7 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 | `1.3.2+19` | 8 | balão de fala do Capi (uma fala espontânea por período, sem TTS) e cross-fade de 180 ms na troca de abas |
 | **`1.4.0+20`** | **8** | **Capi no cabeçalho: retrato grande no card do dia, "tudo feito" com um CTA para amanhã e meta de leitura com o mesmo rosto** |
 
-Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4), [`screenshots/fase6/`](screenshots/fase6), [`screenshots/fase7/`](screenshots/fase7) e [`screenshots/fase8/`](screenshots/fase8) — incluindo o resumo do dia na barra, o balão de fala do Capi, o Capi em escala hero, o dia fechado, o editor com o teclado aberto, os humores do Capi e as quatro abas com o cabeçalho novo.
+Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4), [`screenshots/fase6/`](screenshots/fase6), [`screenshots/fase7/`](screenshots/fase7) e [`screenshots/fase8/`](screenshots/fase8) — incluindo o resumo do dia na barra, o balão de fala do Capi, o Capi em escala hero, o dia fechado, a meta de leitura batida, o editor com o teclado aberto, os humores do Capi e as quatro abas com o cabeçalho novo.
 
 Cada versão publicada também fica commitada em [`apk/`](apk), com o SHA-256 no índice — dá para baixar direto do repositório sem passar pela release.
 
