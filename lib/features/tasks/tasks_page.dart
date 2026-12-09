@@ -11,8 +11,10 @@ import '../../core/ui/page_glow.dart';
 import '../../core/ui/page_header.dart';
 import '../focus/focus_home_card.dart';
 import '../library/reading_home_card.dart';
+import '../mascot/capi_lines.dart';
 import '../mascot/capi_mood.dart';
 import '../mascot/capi_portrait.dart';
+import '../mascot/capi_speech.dart';
 import '../plan/plan_home_cards.dart';
 import '../plan/quick_capture_sheet.dart';
 import '../settings/settings_page.dart';
@@ -275,7 +277,10 @@ class _TasksPageState extends State<TasksPage> {
             HapticFeedback.lightImpact();
             final completing = task.completedAt == null;
             _dao.setCompleted(task.id, completing);
-            if (completing) CapiController.instance.react(CapiMood.happy);
+            if (completing) {
+              CapiController.instance.react(CapiMood.happy);
+              CapiController.instance.say(CapiLines.taskDone);
+            }
             _syncNotifications();
           },
         ),
@@ -367,6 +372,12 @@ class _DayStats {
   }
 }
 
+/// Tempo do balão de fala; zero quando o sistema pede menos animação.
+Duration _fadeLength(BuildContext context) =>
+    (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
+    ? Duration.zero
+    : const Duration(milliseconds: 240);
+
 class _TodayCard extends StatelessWidget {
   const _TodayCard({required this.stats, required this.showMascot});
 
@@ -454,11 +465,46 @@ class _TodayCard extends StatelessWidget {
                 _ProgressBar(value: stats.progress),
                 const SizedBox(height: 10),
               ],
-              Text(
-                support,
-                style: type.bodySmall?.copyWith(
-                  color: stats.overdue > 0 ? t.danger : t.inkSoft,
-                  fontVariations: const [FontVariation('wght', 600)],
+              AnimatedSize(
+                duration: _fadeLength(context),
+                alignment: Alignment.centerLeft,
+                // Largura cheia: o balão entra sem ser recortado enquanto a
+                // altura anima da linha de apoio para o cartão de fala.
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ListenableBuilder(
+                    listenable: CapiController.instance,
+                    builder: (context, _) {
+                      final line = CapiController.instance.line;
+                      return AnimatedSwitcher(
+                        duration: _fadeLength(context),
+                        switchInCurve: Curves.easeOut,
+                        switchOutCurve: Curves.easeIn,
+                        layoutBuilder: (currentChild, previousChildren) =>
+                            Stack(
+                              alignment: Alignment.centerLeft,
+                              children: [...previousChildren, ?currentChild],
+                            ),
+                        child: line == null
+                            ? Text(
+                                support,
+                                key: ValueKey('apoio:$support'),
+                                style: type.bodySmall?.copyWith(
+                                  color: stats.overdue > 0
+                                      ? t.danger
+                                      : t.inkSoft,
+                                  fontVariations: const [
+                                    FontVariation('wght', 600),
+                                  ],
+                                ),
+                              )
+                            : CapiSpeechBubble(
+                                key: ValueKey('fala:$line'),
+                                text: line,
+                              ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ],

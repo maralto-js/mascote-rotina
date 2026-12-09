@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mascote_rotina/features/mascot/capi_lines.dart';
 import 'package:mascote_rotina/features/mascot/capi_mood.dart';
 import 'package:mascote_rotina/features/mascot/capi_painter.dart';
 import 'package:mascote_rotina/features/mascot/capi_portrait.dart';
@@ -7,8 +8,14 @@ import 'package:mascote_rotina/features/mascot/capi_portrait.dart';
 void main() {
   CapiController controller({
     Duration restAfter = const Duration(minutes: 10),
+    Duration speakEvery = const Duration(minutes: 6),
+    Duration lineHold = const Duration(seconds: 6),
   }) {
-    final capi = CapiController(restAfter: restAfter);
+    final capi = CapiController(
+      restAfter: restAfter,
+      speakEvery: speakEvery,
+      lineHold: lineHold,
+    );
     addTearDown(capi.dispose);
     return capi;
   }
@@ -80,6 +87,64 @@ void main() {
     capi.start();
     await Future<void>.delayed(const Duration(milliseconds: 70));
     expect(capi.mood, CapiMood.idle);
+  });
+
+  test('fala uma linha e se cala sozinho', () async {
+    final capi = controller(
+      speakEvery: const Duration(milliseconds: 80),
+      lineHold: const Duration(milliseconds: 20),
+    );
+
+    expect(capi.line, isNull);
+    expect(capi.say(const ['Feito.']), isTrue);
+    expect(capi.line, 'Feito.');
+    await Future<void>.delayed(const Duration(milliseconds: 45));
+    expect(capi.line, isNull);
+  });
+
+  test('uma fala espontânea por período', () async {
+    final capi = controller(
+      speakEvery: const Duration(milliseconds: 80),
+      lineHold: const Duration(milliseconds: 10),
+    );
+
+    expect(capi.say(const ['Primeira.']), isTrue);
+    expect(capi.say(const ['Segunda.']), isFalse);
+    expect(capi.line, 'Primeira.');
+
+    await Future<void>.delayed(const Duration(milliseconds: 110));
+    expect(capi.say(const ['Terceira.']), isTrue);
+    expect(capi.line, 'Terceira.');
+  });
+
+  test('não repete a mesma fala em sequência', () async {
+    final capi = controller(
+      speakEvery: const Duration(milliseconds: 40),
+      lineHold: const Duration(milliseconds: 10),
+    );
+
+    capi.say(const ['A', 'B']);
+    final first = capi.line;
+    await Future<void>.delayed(const Duration(milliseconds: 70));
+    capi.say(const ['A', 'B']);
+    expect(capi.line, isNot(first));
+  });
+
+  test('com reações desligadas ele não fala', () {
+    final capi = controller();
+    capi.playful = false;
+    expect(capi.say(const ['Oi.']), isFalse);
+    expect(capi.line, isNull);
+  });
+
+  test('carinho e meta de leitura puxam falas do repertório', () {
+    final pet = controller();
+    pet.pet();
+    expect(CapiLines.pet, contains(pet.line));
+
+    final goal = controller();
+    goal.celebrate();
+    expect(CapiLines.goalMet, contains(goal.line));
   });
 
   testWidgets('com animações desligadas fica parado e mantém o layout', (

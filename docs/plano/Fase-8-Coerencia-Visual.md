@@ -32,7 +32,7 @@
 ## 3. O que ficou de fora (de propósito)
 
 - **AppBar em subpáginas** (Ajustes, Revisão, detalhe de projeto/livro, caixa de entrada): continuam com título curto e botão de voltar. É a hierarquia certa para rota empilhada; só herdaram a barra do sistema corrigida.
-- **Animação de troca de aba**: o `IndexedStack` do shell não anima. Um cross-fade de 180 ms é candidato para a `1.3.2`, mas não vale mexer no shell só por isso agora.
+- **Animação de troca de aba**: na `1.3.0` o `IndexedStack` do shell não animava; o cross-fade de 180 ms entrou na `1.3.2` (seção 8), sem perder o estado das abas.
 - **Tipografia**: Fraunces e Public Sans já estavam certas; nenhum ajuste de fonte nesta fase.
 
 ## 4. Critérios de aceite
@@ -70,4 +70,27 @@ Dois incômodos do uso no celular, resolvidos sem dependência nova.
 Verificado no emulador (API 36): `dumpsys notification` mostra `flags=ONGOING_EVENT|NO_CLEAR|...`; com o processo morto (`am kill`), "Limpar tudo" apaga as outras notificações e mantém o resumo (id 9000). O ícone novo aparece no launcher e nos recentes. Screenshots em [`screenshots/fase8/07-icone.png`](../../screenshots/fase8/07-icone.png) e [`08-resumo-teimoso.png`](../../screenshots/fase8/08-resumo-teimoso.png).
 
 APK arm64-v8a: 30.428.925 bytes (versionCode 2018), SHA-256 `78fa354dc688fae382e54fc620ff30755b139d74bd1c27373bc272a8b48e67fc`; `mapping.txt` em `~/keys/mapping-1.3.1.txt`.
+
+---
+
+## 8. Patch `1.3.2+19` — o Capi fala e as abas trocam com fade
+
+O mascote ganhou voz (só texto) e a navegação ganhou o gesto que faltava, sem
+dependência nova e sem quebrar a promessa de nada rodar em segundo plano.
+
+| Item | Como ficou |
+|---|---|
+| Balão | `CapiSpeechBubble` aparece no card do dia, alinhado sob o medalhão, substituindo a linha de apoio por `AnimatedSwitcher` (240 ms; zero com `disableAnimations`) |
+| Fala | `CapiController.say()` escolhe uma linha do repertório (`capi_lines.dart`), sem repetir a anterior. `line` guarda o texto e sai sozinho em 6 s |
+| Uma por período | cooldown de 6 min: a segunda tentativa devolve `false` e mantém o balão atual. Desligar reações em Ajustes cala o Capi na hora |
+| Gatilhos | tarefa concluída na lista, meta diária de leitura (`celebrate`) e carinho no mascote (`pet`) |
+| Sem TTS | a fala é sempre texto; nenhum áudio, nenhuma permissão nova |
+| Cross-fade | o `IndexedStack` deu lugar a um `Stack` com as 4 páginas montadas e `AnimatedOpacity` de 180 ms. A aba escondida fica em `IgnorePointer`, `ExcludeSemantics` e `TickerMode(enabled: false)`; estado, rolagem e filtros continuam preservados |
+| Movimento reduzido | com `disableAnimations`, tanto o balão quanto a troca de abas usam duração zero |
+
+Verificado no emulador (API 36): completar uma tarefa mostra a fala no card, a
+segunda conclusão no mesmo período não troca o texto, e a troca de abas
+mantém a posição da lista. Screenshot em [`screenshots/fase8/09-capi-fala.png`](../../screenshots/fase8/09-capi-fala.png).
+
+APK arm64-v8a: 30.428.921 bytes (versionCode 2019), SHA-256 `b12c02b3c0becb6a0bbceb5b5340a9d909b8f9e873569f6e683c58e5ac94d321`; `mapping.txt` em `~/keys/mapping-1.3.2.txt`.
 

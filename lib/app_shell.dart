@@ -6,6 +6,7 @@ import 'core/db/app_database.dart';
 import 'core/db/library_dao.dart';
 import 'core/db/task_dao.dart';
 import 'core/notifications/notification_service.dart';
+import 'core/theme/app_theme.dart';
 import 'features/focus/focus_page.dart';
 import 'features/library/library_page.dart';
 import 'features/mascot/capi_mood.dart';
@@ -153,18 +154,49 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final fade = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+    final pages = <Widget>[
+      TasksPage(
+        database: widget.database,
+        onOpenLibrary: () => setState(() => _index = 3),
+      ),
+      ProjectsPage(database: widget.database),
+      LibraryPage(database: widget.database),
+      FocusPage(database: widget.database),
+    ];
+
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [
-          TasksPage(
-            database: widget.database,
-            onOpenLibrary: () => setState(() => _index = 3),
-          ),
-          ProjectsPage(database: widget.database),
-          LibraryPage(database: widget.database),
-          FocusPage(database: widget.database),
-        ],
+      // As quatro abas ficam montadas: a troca é um cross-fade de 180 ms e
+      // cada página guarda rolagem, filtros e formulários. A página escondida
+      // não recebe toque, foco de leitor de tela nem tickers.
+      body: ColoredBox(
+        color: t.bg,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            for (var i = 0; i < pages.length; i++)
+              AnimatedOpacity(
+                opacity: i == _index ? 1 : 0,
+                duration: fade,
+                curve: Curves.easeOut,
+                child: IgnorePointer(
+                  ignoring: i != _index,
+                  child: ExcludeSemantics(
+                    excluding: i != _index,
+                    child: TickerMode(
+                      enabled: i == _index,
+                      child: pages[i],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
