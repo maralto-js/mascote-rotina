@@ -61,3 +61,32 @@ transformar um dia normal em três alarmes por tarefa.
 APK arm64-v8a: 30.429.045 bytes (versionCode 2022), SHA-256
 `3f9fb288e333aa37b124da76a37b132063147ebf4e83b00eaf99e792b8f3c989`;
 `mapping.txt` e `mapping.prt` em `~/keys/mapping-1.6.0.*`.
+
+## 6. Correção na 1.6.1: repetição ao concluir
+
+**Problema:** o editor gravava `repeatKind`/`repeatDays` e o cartão mostrava
+"Diária"/"Semanal", mas nada lia esses campos ao concluir — a tarefa ia para as
+concluídas e não voltava.
+
+**Correção:** `TaskDao.setCompleted` agora cria a próxima ocorrência quando a
+tarefa concluída tem repetição, com o mesmo título, notas, projeto e regra:
+
+| Regra | Próxima data |
+|---|---|
+| Diária | `dueAt + 1 dia` |
+| Semanal com dias | próximo dia marcado (1 = seg … 7 = dom) |
+| Semanal sem dias | `+7 dias` |
+| Mensal | mesmo dia no mês seguinte; 31 vira 28/29 em mês curto |
+
+- A concluída fica no histórico; a nova entra como aberta e o aviso é reagendado
+  (a conclusão espera o banco gravar antes de sincronizar as notificações).
+- Tarefa atrasada pula para a primeira data depois de agora, não para ontem.
+- Concluir → reabrir → concluir de novo não duplica a próxima (checagem por
+  título, data, regra e projeto).
+- Sem `dueAt`, a base é 09:00 de hoje; a ocorrência seguinte nasce com data.
+- 7 testes novos em `test/task_dao_test.dart`; suíte em **74/74**.
+
+APK arm64-v8a da `1.6.1`: 30.429.045 bytes (versionCode 2023), SHA-256
+`b95871a3cbb0a59062411eaa953140900df9be3f324418f9fbae1f1ca6bd3b29`;
+`mapping.txt` e `mapping.prt` em `~/keys/mapping-1.6.1.*`.
+
