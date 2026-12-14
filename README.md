@@ -24,7 +24,8 @@ Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram 
 | `1.3.2+19` | 8 | balão de fala do Capi (uma fala espontânea por período, sem TTS) e cross-fade de 180 ms na troca de abas |
 | `1.4.0+20` | 8 | Capi no cabeçalho: retrato grande no card do dia, "tudo feito" com um CTA para amanhã e meta de leitura com o mesmo rosto |
 | `1.5.0+21` | 9 | atalhos `1`–`4` na triagem, `allowBackup=false`, release sem keystore falha de propósito, política de privacidade e auditoria do APK |
-| **`1.6.0+22`** | **10** | **aviso 1 h e 30 min antes do horário (ligável em Ajustes), botão de excluir no editor com confirmação e Desfazer** |
+| `1.6.0+22` | 10 | aviso 1 h e 30 min antes do horário (ligável em Ajustes), botão de excluir no editor com confirmação e Desfazer |
+| **`1.6.1+23`** | **10** | **repetição de verdade: concluir uma tarefa diária, semanal ou mensal cria a próxima ocorrência** |
 
 Screenshots em [`screenshots/fase2/`](screenshots/fase2), [`screenshots/fase3/`](screenshots/fase3), [`screenshots/fase4/`](screenshots/fase4), [`screenshots/fase6/`](screenshots/fase6), [`screenshots/fase7/`](screenshots/fase7) e [`screenshots/fase8/`](screenshots/fase8) — incluindo o resumo do dia na barra, o balão de fala do Capi, o Capi em escala hero, o dia fechado, a meta de leitura batida, o editor com o teclado aberto, os humores do Capi e as quatro abas com o cabeçalho novo.
 
@@ -79,7 +80,7 @@ android/app/src/main/kotlin/      canal `mascote/storage` e keep-screen-on
 design/                            arte-fonte do ícone (Capi em 1024 px)
 tool/                              scripts de build (ícones do Android)
 docs/plano/                       plano completo, fase por fase, e decisões
-test/                             testes de DAO, notificações, Capi e atalhos (67)
+test/                             testes de DAO, notificações, Capi, atalhos e repetição (74)
 ```
 
 ## Decisões que valem lembrar
@@ -92,6 +93,7 @@ test/                             testes de DAO, notificações, Capi e atalhos 
 - Toda captura cai na **caixa de entrada**; organizar é trabalho da revisão, não do impulso.
 - **Projeto = resultado + próxima ação.** Sem próxima ação, o cartão avisa em âmbar no detalhe e na lista.
 - **Excluir tarefa** tem dois caminhos: a lixeira no editor (com confirmação e Desfazer) e o swipe para a esquerda na lista; o Desfazer devolve título, notas, data, repetição, projeto e conclusão.
+- **Tarefa que repete**: ao concluir, a ocorrência concluída fica no histórico e nasce a próxima — diária soma 1 dia, semanal respeita os dias marcados (sem dias, +7) e mensal mantém o dia, caindo no último dia do mês curto. Atrasada pula para a primeira data depois de agora. Concluir de novo não duplica.
 - A revisão é uma por semana (segunda 00:00), com progresso salvo por passo e no máximo 3 prioridades.
 - O retrato da revisão é congelado no fechamento: apagar tarefas depois não muda o histórico.
 - Projeto parado aparece **uma vez por dia** e só volta depois de 7 dias — o Capi pergunta, não cobra.

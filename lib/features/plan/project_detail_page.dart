@@ -101,9 +101,9 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                     onCreate: () => _createNextAction(project),
                     onToggle: next == null
                         ? null
-                        : () {
+                        : () async {
                             HapticFeedback.lightImpact();
-                            _taskDao.setCompleted(next.id, true);
+                            await _taskDao.setCompleted(next.id, true);
                             CapiController.instance.react(CapiMood.happy);
                             _syncNotifications();
                           },
@@ -141,9 +141,9 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                         isNext: task.id == project.nextActionId,
                         onTap: () =>
                             showTaskEditor(context, dao: _taskDao, task: task),
-                        onToggle: () {
+                        onToggle: () async {
                           HapticFeedback.lightImpact();
-                          _taskDao.setCompleted(task.id, true);
+                          await _taskDao.setCompleted(task.id, true);
                           CapiController.instance.react(CapiMood.happy);
                           _syncNotifications();
                         },

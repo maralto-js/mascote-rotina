@@ -82,7 +82,15 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   Future<List<Task>> allTasks() => select(tasks).get();
 
   /// Marca ou desmarca a conclusão. A ação inversa limpa `completedAt`.
-  Future<void> setCompleted(String id, bool completed) async {
+  ///
+  /// Concluir uma tarefa com repetição cria a próxima ocorrência (com o mesmo
+  /// título, notas, projeto e regra), já com a data seguinte. A concluída fica
+  /// no histórico; a nova entra na lista ativa.
+  Future<void> setCompleted(
+    String id,
+    bool completed, {
+    DateTime? now,
+  }) async {
     final task = await (select(
       tasks,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -92,8 +100,37 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
         updatedAt: Value(DateTime.now()),
       ),
     );
-    final projectId = task?.projectId;
+    if (task == null) return;
+    if (completed && task.repeatKind != 'none') {
+      await _spawnNextOccurrence(task, now ?? DateTime.now());
+    }
+    final projectId = task.projectId;
     if (projectId != null) await _touchProject(projectId);
+  }
+
+  Future<void> _spawnNextOccurrence(Task task, DateTime now) async {
+    final nextDue = nextDueFor(task, now);
+    // Concluir → reabrir → concluir de novo não pode duplicar a próxima.
+    final open = await (select(
+      tasks,
+    )..where((t) => t.completedAt.isNull())).get();
+    final exists = open.any(
+      (t) =>
+          t.title == task.title &&
+          t.dueAt == nextDue &&
+          t.repeatKind == task.repeatKind &&
+          t.projectId == task.projectId,
+    );
+    if (exists) return;
+    await createTask(
+      title: task.title,
+      notes: task.notes,
+      dueAt: nextDue,
+      repeatKind: task.repeatKind,
+      repeatDays: task.repeatDays,
+      bucket: task.bucket,
+      projectId: task.projectId,
+    );
   }
 
   Future<void> setDueAt(String id, DateTime? dueAt) async {
@@ -144,4 +181,76 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
     final trimmed = value?.trim();
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
   }
+}
+
+/// Próxima data de uma tarefa que repete, sempre depois de [now].
+///
+/// Base: `dueAt`; sem data, usa 09:00 de hoje. Diária soma dias; semanal
+/// respeita `repeatDays` (1 = seg … 7 = dom) e, sem dias, soma 7; mensal
+/// mantém o dia e, em mês curto, cai no último dia (31 → 28/29).
+DateTime nextDueFor(Task task, DateTime now) {
+  final base = task.dueAt ?? DateTime(now.year, now.month, now.day, 9);
+  if (task.repeatKind == 'monthly') {
+    var add = 1;
+    var next = _addMonths(base, add);
+    while (!next.isAfter(now) && add < 400) {
+      add++;
+      next = _addMonths(base, add);
+    }
+    return next;
+  }
+
+  var next = _advanceOnce(base, task);
+  var guard = 0;
+  while (!next.isAfter(now) && guard < 800) {
+    next = _advanceOnce(next, task);
+    guard++;
+  }
+  return next;
+}
+
+DateTime _advanceOnce(DateTime from, Task task) {
+  switch (task.repeatKind) {
+    case 'daily':
+      return _addDays(from, 1);
+    case 'weekly':
+      final days = _weekdaysOf(task.repeatDays);
+      if (days.isEmpty) return _addDays(from, 7);
+      for (var add = 1; add <= 7; add++) {
+        final weekday = ((from.weekday - 1 + add) % 7) + 1;
+        if (days.contains(weekday)) return _addDays(from, add);
+      }
+      return _addDays(from, 7);
+    default:
+      return _addDays(from, 1);
+  }
+}
+
+Set<int> _weekdaysOf(String? raw) => (raw ?? '')
+    .split(',')
+    .map((s) => int.tryParse(s))
+    .whereType<int>()
+    .where((d) => d >= 1 && d <= 7)
+    .toSet();
+
+DateTime _addDays(DateTime from, int days) => DateTime(
+  from.year,
+  from.month,
+  from.day + days,
+  from.hour,
+  from.minute,
+);
+
+DateTime _addMonths(DateTime from, int months) {
+  final total = from.year * 12 + (from.month - 1) + months;
+  final year = total ~/ 12;
+  final month = total % 12 + 1;
+  final lastDay = DateTime(year, month + 1, 0).day;
+  return DateTime(
+    year,
+    month,
+    from.day.clamp(1, lastDay),
+    from.hour,
+    from.minute,
+  );
 }

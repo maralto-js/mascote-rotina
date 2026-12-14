@@ -277,10 +277,10 @@ class _TasksPageState extends State<TasksPage> {
           task: task,
           now: now,
           onTap: () => showTaskEditor(context, dao: _dao, task: task),
-          onToggle: () {
+          onToggle: () async {
             HapticFeedback.lightImpact();
             final completing = task.completedAt == null;
-            _dao.setCompleted(task.id, completing);
+            await _dao.setCompleted(task.id, completing);
             if (completing) {
               CapiController.instance.react(CapiMood.happy);
               CapiController.instance.say(CapiLines.taskDone);
