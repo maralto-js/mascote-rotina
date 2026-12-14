@@ -21,6 +21,7 @@ Legenda: **[V]** verificado em fonte oficial · **[D]** decisão de engenharia �
 | `Fase-7-Capi-Vivo.md` | rig 2D, olhar, reações e toque | pronto na `1.2.0+16`; fala na `1.2.1` |
 | `Fase-8-Coerencia-Visual.md` | cabeçalho, barra do sistema, brilho e ícones | pronto na `1.3.0+17` |
 | `Fase-9-Polimento-e-Auditoria.md` | atalhos de triagem, auditoria de segurança, otimização e registro do pacote | pronto na `1.5.0+21` |
+| `Fase-10-Avisos-e-Exclusao.md` | avisos 1 h/30 min antes e exclusão com Desfazer no editor | pronto na `1.6.0+22` |
 | `Registro-Developer-Android.md` | verificação de desenvolvedor do Android (conta limitada, gratuita) | passo a passo pronto; falta a conta |
 | `../PRIVACIDADE.md` | o que fica no aparelho, permissões e backup | pronto na `1.5.0+21` |
 | `Mascote-Capi.md` | identidade, estados, animação em Flutter | aprovado |
@@ -41,6 +42,7 @@ Legenda: **[V]** verificado em fonte oficial · **[D]** decisão de engenharia �
 | 7 | Capi vivo (opcional) | **v1.2** | 3-5 dias | 6 |
 | 8 | Coerência visual (opcional) | **v1.3** | 1 dia | 6 |
 | 9 | Polimento, auditoria e registro (opcional) | **v1.5** | 1 dia | 6 |
+| 10 | Avisos antecipados e exclusão visível | **v1.6** | 1 dia | 6 |
 
 **Total: 9 a 11 semanas em tempo parcial** (≈ 2 meses e meio); as fases 7 e 8 são opcionais e somam 4 a 6 dias. A Fase 3 pode rodar em paralelo com a 2, mas a 4 só faz sentido depois que o leitor e a contagem de páginas existirem de verdade.
 
