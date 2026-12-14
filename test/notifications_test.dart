@@ -18,6 +18,29 @@ void main() {
     expect(ids.length, 5);
   });
 
+  test('avisos antes do horário são 1 h e 30 min', () {
+    expect(earlyLeads, const [
+      Duration(hours: 1),
+      Duration(minutes: 30),
+    ]);
+  });
+
+  test('aviso antecipado tem id estável e fora das outras faixas', () {
+    for (final lead in earlyLeads) {
+      final id = earlyNotificationIdFor('tarefa-123', lead);
+      expect(earlyNotificationIdFor('tarefa-123', lead), id);
+      expect(isEarlyNotificationId(id), isTrue);
+      expect(id, isNot(notificationIdFor('tarefa-123')));
+    }
+  });
+
+  test('1 h e 30 min de uma mesma tarefa não colidem', () {
+    final ids = {
+      for (final lead in earlyLeads) earlyNotificationIdFor('tarefa-123', lead),
+    };
+    expect(ids.length, 2);
+  });
+
   test('payload de tarefa abre a tarefa', () {
     final intent = parseNotificationPayload('task:abc-123');
     expect(intent, isA<OpenTaskIntent>());

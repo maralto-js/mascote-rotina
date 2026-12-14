@@ -204,6 +204,67 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     }
   }
 
+  /// Exclusão com confirmação e desfazer. Devolve a tarefa com o mesmo
+  /// conteúdo (o id novo é aceitável: nada externo guarda o id antigo).
+  Future<void> _delete() async {
+    final task = widget.task;
+    if (task == null) return;
+    final t = context.tokens;
+    final dao = widget.dao;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Excluir tarefa?'),
+        content: Text(
+          '“${task.title}” será removida da lista.',
+          style: Theme.of(
+            dialogContext,
+          ).textTheme.bodyMedium?.copyWith(color: t.inkSoft),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: t.danger),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await dao.deleteTask(task.id);
+    await NotificationService.instance.cancelTaskReminder(task.id);
+    navigator.pop();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('“${task.title}” excluída.'),
+        action: SnackBarAction(
+          label: 'Desfazer',
+          onPressed: () async {
+            final restored = await dao.createTask(
+              title: task.title,
+              notes: task.notes,
+              dueAt: task.dueAt,
+              repeatKind: task.repeatKind,
+              repeatDays: task.repeatDays,
+              bucket: task.bucket,
+              projectId: task.projectId,
+            );
+            if (task.completedAt != null) {
+              await dao.setCompleted(restored.id, true);
+            }
+            await NotificationService.instance.scheduleTaskReminder(restored);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -249,6 +310,13 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                         style: type.headlineSmall?.copyWith(color: t.ink),
                       ),
                     ),
+                    if (!_isNew)
+                      IconButton(
+                        onPressed: _delete,
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        tooltip: 'Excluir tarefa',
+                        color: t.danger,
+                      ),
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),

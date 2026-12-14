@@ -559,6 +559,15 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
   Future<void> setReactionsEnabled(bool enabled) =>
       setSetting('capi_reactions', enabled ? 'true' : 'false');
 
+  /// Avisos de 1 h e 30 min antes do horário vêm ligados por padrão.
+  Future<bool> earlyRemindersEnabled() async {
+    final value = await setting('early_reminders');
+    return value != 'false';
+  }
+
+  Future<void> setEarlyRemindersEnabled(bool enabled) =>
+      setSetting('early_reminders', enabled ? 'true' : 'false');
+
   static DateTime _dayOnly(DateTime value) =>
       DateTime(value.year, value.month, value.day);
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/backup/backup_service.dart';
 import '../../core/db/app_database.dart';
 import '../../core/db/library_dao.dart';
+import '../../core/db/task_dao.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../mascot/capi_mood.dart';
@@ -23,6 +24,7 @@ class _SettingsPageState extends State<SettingsPage> {
   BackupInfo _info = BackupInfo.empty;
   bool _notifications = false;
   bool _summary = true;
+  bool _early = true;
   bool _capi = true;
   bool _loading = true;
   bool _busy = false;
@@ -36,13 +38,16 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _load() async {
     final info = await BackupService.info();
     final notifications = await NotificationService.instance.areEnabled();
-    final summary = await LibraryDao(widget.database).summaryEnabled();
-    final capi = await LibraryDao(widget.database).reactionsEnabled();
+    final library = LibraryDao(widget.database);
+    final summary = await library.summaryEnabled();
+    final early = await library.earlyRemindersEnabled();
+    final capi = await library.reactionsEnabled();
     if (!mounted) return;
     setState(() {
       _info = info;
       _notifications = notifications;
       _summary = summary;
+      _early = early;
       _capi = capi;
       _loading = false;
     });
@@ -66,6 +71,21 @@ class _SettingsPageState extends State<SettingsPage> {
       await NotificationService.instance.cancelSummary();
     }
     _snack(enabled ? 'Resumo do dia ligado.' : 'Resumo do dia desligado.');
+  }
+
+  Future<void> _setEarly(bool enabled) async {
+    await LibraryDao(widget.database).setEarlyRemindersEnabled(enabled);
+    await NotificationService.instance.setEarlyReminders(
+      enabled,
+      TaskDao(widget.database),
+    );
+    if (!mounted) return;
+    setState(() => _early = enabled);
+    _snack(
+      enabled
+          ? 'Avisos 1 h e 30 min antes ligados.'
+          : 'Só o aviso no horário exato.',
+    );
   }
 
   Future<void> _allowNotifications() async {
@@ -391,6 +411,20 @@ class _SettingsPageState extends State<SettingsPage> {
                         subtitle: Text(
                           'Uma notificação fixa com as tarefas de hoje e a meta '
                           'de leitura. Atualiza ao concluir e ao ler.',
+                          style: type.bodySmall?.copyWith(color: t.inkSoft),
+                        ),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _early,
+                        onChanged: _notifications ? _setEarly : null,
+                        title: Text(
+                          'Avisar antes',
+                          style: type.bodyMedium?.copyWith(color: t.ink),
+                        ),
+                        subtitle: Text(
+                          'Além do aviso na hora, um lembrete 1 hora e outro '
+                          '30 minutos antes do horário da tarefa.',
                           style: type.bodySmall?.copyWith(color: t.inkSoft),
                         ),
                       ),

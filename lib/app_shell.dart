@@ -78,7 +78,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await service.ensurePermission();
     if (!mounted) return;
     final capi = CapiController.instance;
-    capi.playful = await LibraryDao(widget.database).reactionsEnabled();
+    final library = LibraryDao(widget.database);
+    capi.playful = await library.reactionsEnabled();
+    service.earlyReminders = await library.earlyRemindersEnabled();
     capi.start();
     await service.syncTasks(_dao);
     await service.scheduleBackupReminders();

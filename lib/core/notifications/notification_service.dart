@@ -50,6 +50,26 @@ int notificationIdFor(String taskId) {
   return 1000 + (hash % 8000);
 }
 
+/// Avisos que chegam antes do horário: 1 hora e 30 minutos.
+const List<Duration> earlyLeads = [
+  Duration(hours: 1),
+  Duration(minutes: 30),
+];
+
+/// Id estável de um aviso antecipado, fora das faixas do lembrete na hora
+/// (1000..8999) e do resumo/backup (9000..9999).
+int earlyNotificationIdFor(String taskId, Duration lead) {
+  final base = lead >= const Duration(hours: 1) ? 10000 : 12000;
+  var hash = 0x811c9dc5 ^ lead.inMinutes;
+  for (final unit in taskId.codeUnits) {
+    hash ^= unit;
+    hash = (hash * 0x01000193) & 0x7fffffff;
+  }
+  return base + (hash % 2000);
+}
+
+bool isEarlyNotificationId(int id) => id >= 10000 && id < 14000;
+
 NotificationIntent? parseNotificationPayload(
   String? payload, {
   String? actionId,
@@ -167,6 +187,9 @@ class NotificationService {
   NotificationIntent? _launchIntent;
   bool _ready = false;
 
+  /// Avisos de 1 h e 30 min antes vêm ligados; Ajustes pode desligar.
+  bool earlyReminders = true;
+
   Stream<NotificationIntent> get intents => _intents.stream;
 
   /// Intenção que abriu o app (consumida uma vez).
@@ -245,6 +268,7 @@ class NotificationService {
         task.completedAt != null ||
         !due.isAfter(DateTime.now())) {
       await _plugin.cancel(id: id);
+      await _cancelEarly(task.id);
       return;
     }
     final notes = (task.notes ?? '').trim();
@@ -258,16 +282,70 @@ class NotificationService {
         notificationDetails: _taskDetails(),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
+      await _scheduleEarly(task, due);
     } catch (error, stack) {
       // Agendamento falhou (permissão/serviço): não bloqueia a tarefa.
       debugPrint('[notificacoes] agendar: $error\n$stack');
     }
   }
 
+  /// Agenda (ou remove) os avisos de 1 h e 30 min antes do horário.
+  Future<void> _scheduleEarly(Task task, DateTime due) async {
+    if (!earlyReminders) {
+      await _cancelEarly(task.id);
+      return;
+    }
+    final now = DateTime.now();
+    for (final lead in earlyLeads) {
+      final id = earlyNotificationIdFor(task.id, lead);
+      final at = due.subtract(lead);
+      if (!at.isAfter(now)) {
+        await _plugin.cancel(id: id);
+        continue;
+      }
+      await _plugin.zonedSchedule(
+        id: id,
+        title: _clip(task.title, 120),
+        body: lead >= const Duration(hours: 1)
+            ? 'Em 1 hora.'
+            : 'Em 30 minutos.',
+        payload: 'task:${task.id}',
+        scheduledDate: _instant(at),
+        notificationDetails: _earlyDetails(),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
+  }
+
+  Future<void> _cancelEarly(String taskId) async {
+    for (final lead in earlyLeads) {
+      await _plugin.cancel(id: earlyNotificationIdFor(taskId, lead));
+    }
+  }
+
+  /// Liga/desliga os avisos antes do horário, reancorando os lembretes.
+  Future<void> setEarlyReminders(bool enabled, TaskDao dao) async {
+    earlyReminders = enabled;
+    if (_ready) {
+      try {
+        final pending = await _plugin.pendingNotificationRequests();
+        for (final request in pending) {
+          if (isEarlyNotificationId(request.id)) {
+            await _plugin.cancel(id: request.id);
+          }
+        }
+      } catch (_) {
+        // Sem serviço de notificação: o app continua.
+      }
+    }
+    await syncTasks(dao);
+  }
+
   Future<void> cancelTaskReminder(String taskId) async {
     if (!_ready) return;
     try {
       await _plugin.cancel(id: notificationIdFor(taskId));
+      await _cancelEarly(taskId);
     } catch (_) {
       // Sem canal: nada a cancelar.
     }
@@ -279,15 +357,29 @@ class NotificationService {
     try {
       final tasks = await dao.allTasks();
       final future = <int, Task>{};
+      final early = <int, Task>{};
       for (final task in tasks) {
         final due = task.dueAt;
         if (task.completedAt != null || due == null) continue;
         if (!due.isAfter(DateTime.now())) continue;
         future[notificationIdFor(task.id)] = task;
+        if (earlyReminders) {
+          for (final lead in earlyLeads) {
+            if (due.subtract(lead).isAfter(DateTime.now())) {
+              early[earlyNotificationIdFor(task.id, lead)] = task;
+            }
+          }
+        }
       }
 
       final pending = await _plugin.pendingNotificationRequests();
       for (final request in pending) {
+        if (isEarlyNotificationId(request.id)) {
+          if (!early.containsKey(request.id)) {
+            await _plugin.cancel(id: request.id);
+          }
+          continue;
+        }
         if (request.id < 1000 || request.id >= 9000) continue;
         if (!future.containsKey(request.id)) {
           await _plugin.cancel(id: request.id);
@@ -396,6 +488,22 @@ class NotificationService {
       ],
     ),
   );
+  NotificationDetails _earlyDetails() => const NotificationDetails(
+    android: AndroidNotificationDetails(
+      'early',
+      'Avisos antes do horário',
+      channelDescription: 'Um lembrete 1 hora e outro 30 minutos antes da tarefa.',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      category: AndroidNotificationCategory.reminder,
+      icon: 'ic_notification',
+      silent: true,
+      playSound: false,
+      enableVibration: false,
+      onlyAlertOnce: true,
+    ),
+  );
+
   NotificationDetails _taskDetails() => const NotificationDetails(
     android: AndroidNotificationDetails(
       'reminders',
