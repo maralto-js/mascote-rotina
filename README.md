@@ -1,8 +1,16 @@
 # mascote_rotina
 
+[English](README.en.md) · [Português](README.md)
+
 App Android pessoal de rotina: tarefas, lembretes, biblioteca de PDFs/HQ com meta diária de leitura e um mascote capivara (Capi) desenhado 100% em vetor Flutter.
 
 Tudo roda no aparelho, sem conta, sem nuvem e sem serviço pago. Os PDFs entram pelo seletor do sistema (inclui Google Drive via SAF).
+
+## Demonstração
+
+[![Seis telas reais do app: tarefas, modo foco, leitura, revisão, fim do dia e Capi](docs/demo/mascote-01.jpg)](docs/demo/mascote-demo.mp4)
+
+Vídeo de 15 s com seis telas reais do app usando dados de exemplo. [Abrir o vídeo](docs/demo/mascote-demo.mp4) · [Case no portfólio com player](https://maraltostudios.pages.dev/pt/work/mascote/) · [Repositório público](https://github.com/maralto-js/mascote-rotina)
 
 ## Estado
 
